@@ -309,6 +309,116 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
   #printArea .poster .qr img{width:320px;height:320px}
 }
 
+/* ---------- sign-in ---------- */
+body.is-auth{background:var(--paper)}
+.auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(300px,5fr) 7fr}
+.auth-side{background:var(--band);color:var(--on-band);padding-block:36px 32px;display:flex;flex-direction:column;gap:36px;position:relative;overflow:hidden;isolation:isolate}
+.auth-side::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;pointer-events:none;
+  background:repeating-radial-gradient(circle at 86% 78%,transparent 0 26px,var(--band-line) 26px 27px),repeating-radial-gradient(ellipse 120% 90% at 6% 12%,transparent 0 34px,var(--band-line) 34px 35px);
+  -webkit-mask-image:linear-gradient(160deg,transparent 18%,#000 58%);mask-image:linear-gradient(160deg,transparent 18%,#000 58%)}
+.side-body{display:grid;gap:22px;margin-top:auto;max-width:30rem}
+.side-h{font-size:clamp(34px,4.2vw,52px);font-weight:700;line-height:.98;letter-spacing:.005em}
+.roles-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.roles-list li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:start}
+.roles-list .role-tag{justify-self:start;margin-top:2px}
+.roles-list p{font-size:14px;opacity:.86}
+.side-foot{font-size:13px;opacity:.66;max-width:30rem;border-top:1px solid var(--band-line);padding-top:14px}
+.auth-main{display:grid;place-items:center;padding-block:40px}
+.auth-card{width:100%;max-width:460px;display:grid;gap:20px}
+.auth-card h1{font-size:clamp(32px,4vw,40px);font-weight:700;margin-top:4px}
+.auth-sub{color:var(--muted);margin-top:6px}
+.auth-form{display:grid;gap:14px}
+.auth-card .steps{font-size:14px}
+.auth-card .code pre{max-height:200px}
+.auth-foot{display:grid;gap:10px;justify-items:start;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.ws-line{display:inline-flex;gap:8px;align-items:center;background:var(--sunk);border-radius:6px;padding:5px 10px;max-width:100%;min-width:0}
+.ws-line .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.ws-line .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.choices{display:grid;gap:10px}
+.choice{display:grid;gap:4px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);position:relative;padding-right:44px}
+.choice::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:600 24px var(--f-disp);color:var(--muted)}
+.choice:hover:not(:disabled){border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.choice b{font:600 20px/1.15 var(--f-disp);letter-spacing:.01em}
+.choice span{font-size:13.5px;color:var(--muted)}
+.choice:disabled{opacity:.5;cursor:not-allowed}
+.pwwrap{position:relative;display:block}
+.pwwrap input{padding-right:70px}
+.pwtoggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:var(--sunk);color:var(--ink);border-radius:6px;padding:5px 10px;font:500 12px var(--f-mono);letter-spacing:.04em}
+.auth-loading{display:grid;justify-items:center;gap:14px;color:var(--muted);padding:40px 0}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.role-tag{display:inline-block;font:600 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px;white-space:nowrap}
+.role-tag.admin{background:var(--accent);color:var(--on-accent)}
+.role-tag.analyst{background:var(--teal-soft);color:var(--teal)}
+.auth-side .role-tag.analyst{background:var(--on-band);color:var(--band)}
+@media (max-width:860px){
+  .auth{grid-template-columns:minmax(0,1fr);min-height:0}
+  .auth-side{padding-block:16px;gap:0}
+  .auth-side .side-body,.auth-side .side-foot{display:none}
+  .auth-main{place-items:start center;padding-block:28px 48px}
+}
+
+/* ---------- signed-in person ---------- */
+.userbox{display:flex;align-items:center;gap:12px;position:relative}
+.savestate{font:500 11.5px var(--f-mono);letter-spacing:.03em;color:var(--on-band);opacity:.72;white-space:nowrap}
+.savestate.busy{opacity:1}
+.savestate.bad{color:var(--dot-bad);opacity:1}
+.userchip{display:flex;align-items:center;gap:9px;background:transparent;border:1px solid var(--band-line);color:var(--on-band);border-radius:99px;padding:3px 14px 3px 3px;text-align:left}
+.userchip:hover{border-color:var(--on-band)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 14px var(--f-disp);letter-spacing:.04em;flex:none}
+.uc-txt{display:grid;line-height:1.15;min-width:0}
+.uc-txt b{font-size:13px;font-weight:600;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uc-txt small{font:500 10.5px var(--f-mono);letter-spacing:.09em;text-transform:uppercase;opacity:.72}
+.usermenu{position:absolute;right:0;top:calc(100% + 8px);z-index:960;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px -12px var(--shadow);min-width:240px;padding:6px;display:grid}
+.usermenu button{background:none;border:0;text-align:left;padding:9px 10px;border-radius:6px;color:var(--ink);font-weight:500}
+.usermenu button:hover,.usermenu button:focus-visible{background:var(--sunk)}
+.um-head{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.modal-card.narrow{max-width:440px}
+
+/* ---------- roles in the designer ---------- */
+.read-only .edit-only{display:none!important}
+body:not(.is-admin) .admin-only{display:none!important}
+body:not(.read-only) .ro-only{display:none!important}
+.read-only .d-grid{grid-template-columns:minmax(0,1fr) 380px}
+.read-only .qi-row{padding-left:12px}
+.qe-in{border:0;margin:0;padding:0;min-width:0;display:grid;gap:12px}
+.qe-in:disabled input,.qe-in:disabled select,.qe-in:disabled textarea{background:var(--sunk);color:var(--ink);opacity:1}
+.read-only #fTitle,.read-only #fDesc{border-color:transparent;background:transparent;padding-left:0}
+
+/* ---------- people tab ---------- */
+.tbl-wrap{overflow-x:auto;min-width:0}
+.utable{width:100%;border-collapse:collapse;font-size:14px}
+.utable th{text-align:left;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.utable td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.utable td.act{text-align:right;white-space:nowrap}
+.utable tr.open td{border-bottom-color:transparent;background:var(--sunk)}
+.utable tr.uedit-row td{background:var(--sunk);padding:4px 12px 16px}
+.uedit{display:grid;gap:12px}
+.st{font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.on{color:var(--ok)}.st.off{color:var(--muted)}.st.pend{color:var(--warn)}
+.role-pick,.role-seg{border:0;margin:0;padding:0;min-width:0;display:grid;gap:6px}
+.role-pick legend,.role-seg legend{font-size:13px;color:var(--muted);font-weight:500;padding:0;margin-bottom:6px}
+.role-pick .opt span{display:grid;gap:2px}
+.role-pick .opt small{font-size:12.5px;color:var(--muted)}
+.role-seg .segs label{display:flex;gap:7px;align-items:center;padding:8px 14px;border-right:1px solid var(--line);cursor:pointer;font-weight:500}
+.role-seg .segs label:last-child{border-right:0}
+.role-seg .segs label:has(input:checked){background:var(--teal-soft);color:var(--teal)}
+.role-seg:disabled .segs{opacity:.6}
+.pwgen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.perm{width:100%;border-collapse:collapse;font-size:14px}
+.perm th,.perm td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.perm thead th{font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.perm tbody th{text-align:left;font-weight:500}
+.perm td{text-align:center;width:72px}
+.perm .yes{color:var(--ok);font-weight:700}
+.perm .no{color:var(--muted)}
+#handoff{font-size:12.5px;line-height:1.5}
+.wsd summary{cursor:pointer;font-weight:500;color:var(--teal)}
+.wsd[open] summary{margin-bottom:8px}
+@media (max-width:820px){.read-only .d-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.uc-txt,.savestate{display:none}.userchip{padding:3px}}
+
 /* Leaflet core (inlined; library CSS cannot load from the CDN here) */
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
 .leaflet-container{overflow:hidden;font:12px/1.4 var(--f-body);-webkit-tap-highlight-color:transparent}
@@ -369,6 +479,8 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 
+<div id="auth" class="auth" hidden></div>
+
 <div id="designer" hidden>
   <header class="d-top">
     <div class="d-top-in gut">
@@ -376,29 +488,40 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
       <div class="formpick">
         <label for="formSel" class="sr">Form</label>
         <select id="formSel"></select>
-        <button type="button" class="btn primary small" id="newBtn">New form</button>
-        <button type="button" class="btn small" id="dupBtn">Duplicate</button>
-        <button type="button" class="btn small" id="delBtn">Delete</button>
+        <button type="button" class="btn primary small edit-only" id="newBtn">New form</button>
+        <button type="button" class="btn small edit-only" id="dupBtn">Duplicate</button>
+        <button type="button" class="btn small edit-only" id="delBtn">Delete</button>
+      </div>
+      <div class="userbox">
+        <span class="savestate" id="saveState" aria-live="polite"></span>
+        <button type="button" class="userchip" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu"><span class="avatar" id="userAv" aria-hidden="true"></span><span class="uc-txt"><b id="userName"></b><small id="userRole"></small></span></button>
+        <div class="usermenu" id="userMenu" hidden>
+          <p class="um-head" id="umWho"></p>
+          <button type="button" id="pwBtn">Change password</button>
+          <button type="button" id="outBtn">Sign out</button>
+        </div>
       </div>
     </div>
     <nav class="tabs gut" role="tablist" aria-label="Form setup">
       <button type="button" role="tab" data-tab="design" aria-selected="true">Design<span class="tcount" id="qCount"></span></button>
       <button type="button" role="tab" data-tab="location">Location</button>
       <button type="button" role="tab" data-tab="share">Share</button>
-      <button type="button" role="tab" data-tab="destination">Destination</button>
+      <button type="button" role="tab" data-tab="destination" class="admin-only">Destination</button>
       <button type="button" role="tab" data-tab="live">Live data</button>
+      <button type="button" role="tab" data-tab="users" class="admin-only">People</button>
     </nav>
   </header>
 
   <main class="d-main gut">
     <section id="tab-design" class="tab" role="tabpanel">
       <div class="d-grid">
-        <aside class="palette" aria-label="Question types">
+        <aside class="palette edit-only" aria-label="Question types">
           <p class="eyebrow">Add a question</p>
           <div class="pal-list" id="palList"></div>
           <button type="button" class="linkbtn" data-open-tpl>Start a new form from a template</button>
         </aside>
         <div class="builder">
+          <p class="note ro-only">You can view this form and try it in the phone preview. Only admins can change it.</p>
           <div class="meta card">
             <label for="fTitle" class="sr">Form title</label>
             <input id="fTitle" class="title" type="text" placeholder="Form title">
@@ -418,6 +541,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
     <section id="tab-location" class="tab" role="tabpanel" hidden></section>
     <section id="tab-share" class="tab" role="tabpanel" hidden></section>
     <section id="tab-destination" class="tab" role="tabpanel" hidden></section>
+    <section id="tab-users" class="tab" role="tabpanel" hidden></section>
     <section id="tab-live" class="tab" role="tabpanel" hidden>
       <div class="tab-head">
         <div><h2>Live data</h2><p>Watch records arrive from the field. New records pulse on the map.</p></div>
@@ -461,6 +585,18 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
     </section>
   </main>
 
+  <div class="modal" id="pwModal" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <form class="modal-card narrow" id="pwForm" novalidate>
+      <div class="sheet-head"><h2 id="pwTitle">Change password</h2><button type="button" class="btn ghost small" data-close>Close</button></div>
+      <label class="f" for="pwOld">Current password<input type="password" id="pwOld" autocomplete="current-password"></label>
+      <label class="f" for="pwNew">New password<input type="password" id="pwNew" autocomplete="new-password"></label>
+      <label class="f" for="pwNew2">Repeat new password<input type="password" id="pwNew2" autocomplete="new-password"></label>
+      <p class="micro">At least 8 characters. Changing it signs you out on your other computers.</p>
+      <p class="cf-err" id="pwErr" role="alert" hidden></p>
+      <div class="row"><button class="btn primary" type="submit">Save password</button></div>
+    </form>
+  </div>
+
   <div class="modal" id="tplModal" hidden role="dialog" aria-modal="true" aria-labelledby="tplTitle">
     <div class="modal-card">
       <div class="sheet-head"><h2 id="tplTitle">New form</h2><button type="button" class="btn ghost small" data-close>Close</button></div>
@@ -473,6 +609,335 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 <div id="printArea"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script type="text/plain" id="ws-script">
+/**
+ * GeoVision workspace: sign-in, roles and shared forms for your team.
+ * Workspace: __NAME__   Generated: __DATE__
+ *
+ * 1. Paste this into Extensions > Apps Script of a new Google Sheet and click Save.
+ * 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ * 3. Paste the Web app URL (it ends in /exec) into GeoVision and create the first admin.
+ *
+ * The sheet stays private to you. Passwords are stored only as salted hashes.
+ * The setup code below works once, to create the first admin; keep it private until then.
+ */
+const SETUP_CODE = '__SETUP_CODE__';
+const WORKSPACE_NAME = '__NAME__';
+const ROLES = ['admin', 'analyst'];
+const ITERATIONS = 1000;            // password hashing rounds
+const SESSION_HOURS = 12;           // normal sign-in
+const REMEMBER_DAYS = 30;           // "keep me signed in"
+const MAX_FAILS = 5, LOCK_SECONDS = 900;
+const USER_COLS = ['login_id', 'name', 'role', 'active', 'must_change', 'salt', 'hash', 'created_at', 'created_by', 'last_login'];
+const FORM_COLS = ['form_id', 'title', 'updated_at', 'updated_by', 'definition'];
+
+function doGet() {
+  return out_({ ok: true, app: 'GeoVision workspace', name: WORKSPACE_NAME });
+}
+
+function doPost(e) {
+  let req;
+  try { req = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'The request was not readable.', code: 'bad_request' }); }
+  const fn = req && Object.prototype.hasOwnProperty.call(ACTIONS, req.action) ? ACTIONS[req.action] : null;
+  if (!fn) return out_({ ok: false, error: 'Unknown request. Update the workspace script.', code: 'bad_request' });
+  try {
+    return out_(Object.assign({ ok: true }, fn(req) || {}));
+  } catch (err) {
+    if (err && err.code) return out_({ ok: false, error: err.message, code: err.code });
+    console.error(err && err.stack || err);
+    return out_({ ok: false, error: 'The workspace hit an error: ' + (err && err.message), code: 'server' });
+  }
+}
+
+const ACTIONS = {
+  status: function () {
+    return { name: WORKSPACE_NAME, hasUsers: readUsers_().length > 0 };
+  },
+
+  setup: function (r) {
+    return locked_(function () {
+      if (readUsers_().length) fail_('This workspace already has an admin. Sign in instead.', 'setup_done');
+      if (String(r.code || '') !== SETUP_CODE) fail_('The setup code does not match this workspace script.', 'bad_code');
+      const login = loginId_(r.login);
+      password_(r.password);
+      writeUser_(null, { login_id: login, name: text_(r.name) || login, role: 'admin', active: 'yes', must_change: 'no', created_at: now_(), created_by: login }, r.password);
+      (r.forms || []).forEach(function (f) { putForm_(f, login); });
+      return session_(login, !!r.remember);
+    });
+  },
+
+  login: function (r) {
+    const login = String(r.login || '').trim().toLowerCase();
+    const cache = CacheService.getScriptCache();
+    const key = 'fail:' + login;
+    const fails = Number(cache.get(key) || 0);
+    if (fails >= MAX_FAILS) fail_('Too many wrong passwords. Wait 15 minutes, or ask an admin to set a new password for you.', 'locked');
+    const u = findUser_(login);
+    let ok = false;
+    if (u) ok = verify_(r.password, u.salt, u.hash);
+    else hash_(String(r.password || 'x'), 'h$timing');   // same work either way
+    if (!ok) {
+      cache.put(key, String(fails + 1), LOCK_SECONDS);
+      fail_('Login ID or password is wrong.', 'bad_login');
+    }
+    if (u.active !== 'yes') fail_('This account is switched off. Ask an admin to switch it back on.', 'inactive');
+    cache.remove(key);
+    locked_(function () { writeUser_(login, { last_login: now_() }); });
+    return session_(login, !!r.remember);
+  },
+
+  logout: function (r) {
+    if (r.session) PropertiesService.getScriptProperties().deleteProperty('s:' + r.session);
+    return {};
+  },
+
+  me: function (r) {
+    return { user: public_(auth_(r, null, true)), name: WORKSPACE_NAME };
+  },
+
+  changePassword: function (r) {
+    const u = auth_(r, null, true);
+    if (!verify_(r.old, u.salt, u.hash)) fail_('Your current password is wrong.', 'bad_password');
+    password_(r.password);
+    if (r.password === r.old) fail_('Choose a password that is different from the current one.', 'weak_password');
+    locked_(function () { writeUser_(u.login_id, { must_change: 'no' }, r.password); });
+    endSessions_(u.login_id, r.session);
+    return { user: public_(findUser_(u.login_id)) };
+  },
+
+  listForms: function (r) {
+    auth_(r);
+    return { forms: readForms_() };
+  },
+
+  saveForm: function (r) {
+    const u = auth_(r, 'admin');
+    return locked_(function () { return { updated: putForm_(r.form, u.login_id) }; });
+  },
+
+  deleteForm: function (r) {
+    auth_(r, 'admin');
+    return locked_(function () {
+      const sh = sheet_('Forms');
+      const row = rowOf_(sh, String(r.id || ''));
+      if (row) sh.deleteRow(row);
+      return {};
+    });
+  },
+
+  listUsers: function (r) {
+    auth_(r, 'admin');
+    return { users: readUsers_().map(public_) };
+  },
+
+  saveUser: function (r) {
+    const me = auth_(r, 'admin');
+    return locked_(function () {
+      const x = r.user || {};
+      const login = loginId_(x.login);
+      const existing = findUser_(login);
+      if (r.create && existing) fail_('Someone already has the login ID "' + login + '". Choose another.', 'exists');
+      if (!r.create && !existing) fail_('That person is no longer in the workspace. Reload the list.', 'missing');
+      const role = String(x.role || (existing && existing.role) || '');
+      if (ROLES.indexOf(role) < 0) fail_('Choose a role: Admin or Analyst.', 'bad_role');
+      const active = x.active === false ? 'no' : 'yes';
+      if (login === me.login_id && (role !== 'admin' || active !== 'yes')) fail_('You cannot remove your own admin access. Ask another admin to do it.', 'self');
+      if (existing && existing.role === 'admin' && existing.active === 'yes' && (role !== 'admin' || active !== 'yes') && activeAdmins_() < 2) {
+        fail_('The workspace needs at least one active admin. Make someone else an admin first.', 'last_admin');
+      }
+      const fields = { name: text_(x.name) || login, role: role, active: active };
+      if (r.create) {
+        password_(r.password);
+        Object.assign(fields, { login_id: login, must_change: 'yes', created_at: now_(), created_by: me.login_id });
+      } else if (r.password) {
+        if (login === me.login_id) fail_('Change your own password from your menu.', 'self');
+        password_(r.password);
+        fields.must_change = 'yes';
+      }
+      writeUser_(r.create ? null : login, fields, r.password || null);
+      if (!r.create && (r.password || active !== 'yes')) endSessions_(login);
+      return { user: public_(findUser_(login)) };
+    });
+  },
+
+  deleteUser: function (r) {
+    const me = auth_(r, 'admin');
+    return locked_(function () {
+      const login = String(r.login || '').trim().toLowerCase();
+      if (login === me.login_id) fail_('You cannot remove yourself. Ask another admin.', 'self');
+      const u = findUser_(login);
+      if (!u) return {};
+      if (u.role === 'admin' && u.active === 'yes' && activeAdmins_() < 2) fail_('The workspace needs at least one active admin.', 'last_admin');
+      sheet_('Users').deleteRow(u._row);
+      endSessions_(login);
+      return {};
+    });
+  }
+};
+
+/* ---------- sessions ---------- */
+function session_(login, remember) {
+  const props = PropertiesService.getScriptProperties();
+  const all = props.getProperties();
+  const now = Date.now();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('s:') !== 0) return;
+    try { if (JSON.parse(all[k]).exp < now) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); }
+  });
+  const token = random_() + random_();
+  const exp = now + (remember ? REMEMBER_DAYS * 864e5 : SESSION_HOURS * 36e5);
+  props.setProperty('s:' + token, JSON.stringify({ login: login, exp: exp, long: !!remember }));
+  return { session: token, user: public_(findUser_(login)), name: WORKSPACE_NAME };
+}
+
+function auth_(r, role, allowMustChange) {
+  const props = PropertiesService.getScriptProperties();
+  const key = 's:' + String(r.session || '');
+  const raw = r.session ? props.getProperty(key) : null;
+  let s = null;
+  try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; }
+  if (!s || s.exp < Date.now()) { if (raw) props.deleteProperty(key); fail_('Your session has ended. Sign in again.', 'session'); }
+  const u = findUser_(s.login);
+  if (!u || u.active !== 'yes') { props.deleteProperty(key); fail_('Your session has ended. Sign in again.', 'session'); }
+  if (u.must_change === 'yes' && !allowMustChange) fail_('Choose your own password before you continue.', 'must_change');
+  if (role && u.role !== role) fail_('Your role cannot do this. Ask an admin.', 'forbidden');
+  if (!s.long && s.exp - Date.now() < SESSION_HOURS * 36e5 / 2) {
+    s.exp = Date.now() + SESSION_HOURS * 36e5;
+    props.setProperty(key, JSON.stringify(s));
+  }
+  return u;
+}
+
+function endSessions_(login, except) {
+  const props = PropertiesService.getScriptProperties();
+  const all = props.getProperties();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('s:') !== 0 || k === 's:' + except) return;
+    try { if (JSON.parse(all[k]).login === login) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); }
+  });
+}
+
+/* ---------- people ---------- */
+function readUsers_() {
+  const v = sheet_('Users').getDataRange().getValues();
+  const head = v[0].map(String);
+  return v.slice(1).map(function (row, i) {
+    const o = { _row: i + 2 };
+    head.forEach(function (h, j) { const x = row[j]; o[h] = x instanceof Date ? x.toISOString() : String(x === null || x === undefined ? '' : x); });
+    return o;
+  }).filter(function (o) { return o.login_id; });
+}
+function findUser_(login) {
+  login = String(login || '').trim().toLowerCase();
+  return readUsers_().filter(function (u) { return u.login_id === login; })[0] || null;
+}
+function activeAdmins_() {
+  return readUsers_().filter(function (u) { return u.role === 'admin' && u.active === 'yes'; }).length;
+}
+function writeUser_(login, fields, password) {
+  const sh = sheet_('Users');
+  if (password) { fields.salt = 'h$' + random_(); fields.hash = hash_(password, fields.salt); }
+  let rowNum, row;
+  if (login) {
+    const u = findUser_(login);
+    if (!u) fail_('That person is no longer in the workspace.', 'missing');
+    rowNum = u._row;
+    row = USER_COLS.map(function (c) { return Object.prototype.hasOwnProperty.call(fields, c) ? fields[c] : u[c]; });
+  } else {
+    rowNum = sh.getLastRow() + 1;
+    row = USER_COLS.map(function (c) { return fields[c] || ''; });
+  }
+  sh.getRange(rowNum, 1, 1, USER_COLS.length).setValues([row]);
+}
+function public_(u) {
+  return {
+    login: u.login_id, name: u.name, role: u.role, active: u.active === 'yes', mustChange: u.must_change === 'yes',
+    lastLogin: u.last_login || '', createdAt: u.created_at || '', createdBy: u.created_by || ''
+  };
+}
+
+/* ---------- forms ---------- */
+function readForms_() {
+  const v = sheet_('Forms').getDataRange().getValues();
+  return v.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
+    const json = r.slice(4).map(String).filter(function (c) { return c.charAt(0) === '~'; }).map(function (c) { return c.slice(1); }).join('');
+    try { return JSON.parse(json); } catch (e) { return null; }
+  }).filter(Boolean);
+}
+function putForm_(f, by) {
+  if (!f || !f.id || !Array.isArray(f.questions)) fail_('That form is incomplete and was not saved.', 'bad_form');
+  const json = JSON.stringify(f);
+  const parts = [];
+  for (let i = 0; i < json.length; i += 45000) parts.push('~' + json.slice(i, i + 45000));
+  if (parts.length > 20) fail_('This form is too large to save. Shorten its choices or hints.', 'too_big');
+  const sh = sheet_('Forms');
+  const updated = now_();
+  const row = [String(f.id), text_(f.title), updated, by].concat(parts);
+  const rowNum = rowOf_(sh, String(f.id)) || sh.getLastRow() + 1;
+  const width = Math.max(sh.getLastColumn(), row.length);
+  while (row.length < width) row.push('');
+  sh.getRange(rowNum, 1, 1, row.length).setValues([row]);
+  return updated;
+}
+function rowOf_(sh, id) {
+  const n = sh.getLastRow();
+  if (n < 2) return 0;
+  const ids = sh.getRange(2, 1, n - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return i + 2;
+  return 0;
+}
+
+/* ---------- helpers ---------- */
+function sheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    const head = name === 'Users' ? USER_COLS : FORM_COLS;
+    sh.getRange('A:Z').setNumberFormat('@');          // plain text: nothing is read as a formula or date
+    sh.getRange(1, 1, 1, head.length).setValues([head]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function hash_(password, salt) {
+  const key = Utilities.newBlob(String(password)).getBytes();
+  let h = Utilities.computeHmacSha256Signature(Utilities.newBlob(String(salt)).getBytes(), key);
+  for (let i = 0; i < ITERATIONS; i++) h = Utilities.computeHmacSha256Signature(h, key);
+  return 'h$' + Utilities.base64Encode(h);
+}
+function verify_(password, salt, expected) {
+  if (!password || !salt || !expected) return false;
+  const a = hash_(String(password), salt), b = String(expected);
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+function random_() {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now());
+  return Utilities.base64Encode(bytes).replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+}
+function loginId_(v) {
+  v = String(v || '').trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(v)) fail_('Login IDs are 3 to 32 characters: letters, numbers, dots, dashes or underscores, starting with a letter or number.', 'bad_login_id');
+  return v;
+}
+function password_(p) {
+  p = String(p || '');
+  if (p.length < 8) fail_('Passwords need at least 8 characters.', 'weak_password');
+  if (p.length > 128) fail_('Passwords can have at most 128 characters.', 'weak_password');
+}
+function text_(s) { return String(s || '').replace(/^[=+\-@\s]+/, '').trim().slice(0, 200); }
+function now_() { return new Date().toISOString(); }
+function locked_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function fail_(message, code) { const e = new Error(message); e.code = code; throw e; }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+</script>
 <script>
 (function(){
 'use strict';
@@ -844,16 +1309,46 @@ function startCollector(form){
 }
 
 /* ================= DESIGNER ================= */
-function startDesigner(){
-  $('#designer').hidden=false;
-  let forms=store.get('gvc.forms',null);
-  if(!forms||!Object.keys(forms).length){const f=newForm(TEMPLATES[1]);forms={[f.id]:f};store.set('gvc.forms',forms);store.set('gvc.current',f.id)}
+function startDesigner(S,initial){
+  const ME=S.user,ADMIN=ME.role==='admin',CAN_EDIT=ADMIN;
+  document.body.classList.toggle('is-admin',ADMIN);document.body.classList.toggle('read-only',!CAN_EDIT);
+  $('#designer').hidden=false;document.title='GeoVision · Field data collection';
+  const api=(a,d)=>S.ws.call(a,Object.assign({session:S.token},d||{})).catch(e=>{if(e.code==='session'||e.code==='must_change'){clearSession();toast(e.message,'bad');setTimeout(()=>location.reload(),1600)}throw e});
+  /* saving to the workspace */
+  const pending=new Map();let saveTimer=null,saving=false;
+  const setSave=(t,c)=>{const e=$('#saveState');e.textContent=t;e.className='savestate '+(c||'')};
+  function queueSave(f){if(!CAN_EDIT)return;pending.set(f.id,f);setSave('Saving…','busy');clearTimeout(saveTimer);saveTimer=setTimeout(flush,700)}
+  async function flush(){clearTimeout(saveTimer);if(saving){saveTimer=setTimeout(flush,400);return}if(!pending.size)return;saving=true;const batch=[...pending.values()];pending.clear();
+    try{for(let i=0;i<batch.length;i++){try{await api('saveForm',{form:batch[i]})}catch(e){batch.slice(i).forEach(x=>{if(!pending.has(x.id))pending.set(x.id,x)});throw e}}
+      if(!pending.size)setSave(S.cfg.mode==='local'?'Saved on this computer':'All changes saved','ok')}
+    catch(e){setSave('Not saved · retrying','bad');if(e.code!=='session'){toast(e.message,'bad');saveTimer=setTimeout(flush,8000)}}
+    finally{saving=false}}
+  window.addEventListener('beforeunload',e=>{if(pending.size||saving){e.preventDefault();e.returnValue=''}});
+  setupUser();
+  let forms={};(initial||[]).forEach(f=>{if(f&&f.id&&Array.isArray(f.questions))forms[f.id]=f});
+  if(!Object.keys(forms).length){if(!ADMIN){emptyForAnalyst();return}const f=newForm(TEMPLATES[1]);forms[f.id]=f;queueSave(f)}
   let F=forms[store.get('gvc.current')]||Object.values(forms)[0];let selQ=F.questions[0]?F.questions[0].id:null;let tab='design';
   let preview=null,pvTimer=null,locMap=null,liveMap=null,liveLayer=null,liveTimer=null;const LIVE={};
   const live=()=>LIVE[F.id]||(LIVE[F.id]={recs:new Map(),last:1,first:true,fitted:false});
-  function persist(){F.updated=Date.now();forms[F.id]=F;if(!store.set('gvc.forms',forms))toast('This browser would not save your changes. Check that storage is allowed.','bad');store.set('gvc.current',F.id)}
-  function changed(){persist();clearTimeout(pvTimer);pvTimer=setTimeout(renderPreview,250);$('#qCount').textContent=F.questions.length;renderFormSel()}
+  function persist(){F.updated=Date.now();forms[F.id]=F;queueSave(F);store.set('gvc.current',F.id)}
+  function changed(){if(!CAN_EDIT)return;persist();clearTimeout(pvTimer);pvTimer=setTimeout(renderPreview,250);$('#qCount').textContent=F.questions.length;renderFormSel()}
   const qById=id=>F.questions.find(q=>q.id===id);
+
+  /* signed-in person */
+  function setupUser(){$('#userAv').textContent=initials(ME.name);$('#userName').textContent=ME.name;$('#userRole').textContent=(ROLE_INFO[ME.role]||{n:ME.role}).n;
+    $('#umWho').innerHTML=`Signed in as <span class="mono">${esc(ME.login)}</span><br>${esc(S.cfg.mode==='local'?'This computer':(S.cfg.name||'Workspace'))}`;
+    setSave(CAN_EDIT?(S.cfg.mode==='local'?'Saved on this computer':'All changes saved'):'View only',CAN_EDIT?'ok':'');
+    const ub=$('#userBtn'),um=$('#userMenu');const close=()=>{um.hidden=true;ub.setAttribute('aria-expanded','false')};
+    ub.addEventListener('click',e=>{e.stopPropagation();um.hidden=!um.hidden;ub.setAttribute('aria-expanded',String(!um.hidden));if(!um.hidden)$('button',um).focus()});
+    document.addEventListener('click',e=>{if(!um.hidden&&!e.target.closest('#userMenu'))close()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('#pwModal').hidden=true}});
+    $('#outBtn').addEventListener('click',async()=>{close();for(let i=0;i<20&&(pending.size||saving);i++){await flush();await new Promise(r=>setTimeout(r,300))}try{await S.ws.call('logout',{session:S.token})}catch(e){}clearSession();location.reload()});
+    $('#pwBtn').addEventListener('click',()=>{close();$('#pwForm').reset();$('#pwErr').hidden=true;$('#pwModal').hidden=false;$('#pwOld').focus()});
+    $('#pwModal').addEventListener('click',e=>{if(e.target.id==='pwModal'||e.target.closest('[data-close]'))$('#pwModal').hidden=true});
+    $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#pwForm button[type=submit]'),err=$('#pwErr');err.hidden=true;
+      try{const pw=cleanPw($('#pwNew').value);if(pw!==$('#pwNew2').value)throw new WsError('The two new passwords are different.');busy(btn,true,'Saving…');await api('changePassword',{old:$('#pwOld').value,password:pw});$('#pwModal').hidden=true;toast('Password changed. You were signed out on other computers.','ok')}
+      catch(x){err.textContent=x.message;err.hidden=false}finally{busy(btn,false)}})}
+  function emptyForAnalyst(){$('.formpick').hidden=true;$('.tabs').hidden=true;$('.d-main').innerHTML=`<div class="card stack" style="max-width:560px;margin:48px auto"><p class="eyebrow">Nothing to show yet</p><h2>No forms in this workspace</h2><p>An admin has to create the first form. Reload this page once they have.</p><div class="row"><button type="button" class="btn primary" id="reloadBtn">Reload</button></div></div>`;$('#reloadBtn').onclick=()=>location.reload()}
 
   /* header */
   function renderFormSel(){const s=$('#formSel');s.innerHTML=Object.values(forms).sort((a,b)=>b.updated-a.updated).map(f=>`<option value="${f.id}"${f.id===F.id?' selected':''}>${esc(f.title||'Untitled form')} · ${f.questions.length} q</option>`).join('')}
@@ -863,7 +1358,7 @@ function startDesigner(){
   $('#dupBtn').addEventListener('click',()=>{const c=JSON.parse(JSON.stringify(F));c.id=uid(8);c.title=F.title+' (copy)';c.token=uid(16);c.readKey=uid(24);c.dest={kind:F.dest.kind,url:''};forms[c.id]=c;switchForm(c.id);persist();toast('Copy created. It needs its own destination, so set that up before sharing.')});
   const delBtn=$('#delBtn');let delArm=0;
   delBtn.addEventListener('click',()=>{if(Date.now()-delArm>3000){delArm=Date.now();delBtn.textContent='Tap again to delete';setTimeout(()=>delBtn.textContent='Delete',3000);return}
-    delete forms[F.id];if(!Object.keys(forms).length){const f=newForm(null);forms[f.id]=f}store.set('gvc.forms',forms);delBtn.textContent='Delete';switchForm(Object.values(forms)[0].id);toast('Form deleted from this browser.')});
+    const gone=F;delBtn.disabled=true;api('deleteForm',{id:gone.id}).then(()=>{pending.delete(gone.id);delete forms[gone.id];if(!Object.keys(forms).length){const f=newForm(null);forms[f.id]=f;queueSave(f)}switchForm(Object.values(forms)[0].id);toast(`Deleted “${gone.title}”.`,'ok')}).catch(e=>toast(e.message,'bad')).finally(()=>{delBtn.disabled=false;delBtn.textContent='Delete'})});
 
   /* templates */
   function openTpl(){const m=$('#tplModal');$('#tplGrid').innerHTML=TEMPLATES.map((t,i)=>`<button type="button" class="tpl" data-tpl="${i}"><span class="eyebrow">${{point:'Point',line:'Line',polygon:'Area'}[t.geo]} · ${t.build().length} questions</span><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span></button>`).join('')+`<button type="button" class="tpl" data-tpl="blank"><span class="eyebrow">Point · empty</span><b>Blank form</b><span>Start from nothing and add your own questions.</span></button>`;m.hidden=false;$('.tpl',m).focus()}
@@ -872,19 +1367,19 @@ function startDesigner(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#tplModal').hidden=true}});
 
   /* tabs */
-  const TABS=['design','location','share','destination','live'];
-  function setTab(t,noHash){if(!TABS.includes(t))t='design';tab=t;$$('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));TABS.forEach(x=>$('#tab-'+x).hidden=x!==t);
+  const TABS=['design','location','share','destination','live','users'];
+  function setTab(t,noHash){if(!TABS.includes(t)||(!ADMIN&&(t==='destination'||t==='users')))t='design';tab=t;$$('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));TABS.forEach(x=>$('#tab-'+x).hidden=x!==t);
     if(!noHash&&!EMBED){try{history.replaceState(null,'','#'+t)}catch(e){}}else if(!noHash){try{location.hash=t}catch(e){}}
-    if(t==='design'&&preview)setTimeout(()=>preview.invalidate(),30);if(t==='location')renderLocation();if(t==='share')renderShare();if(t==='destination')renderDest();if(t==='live')renderLive()}
+    if(t==='design'&&preview)setTimeout(()=>preview.invalidate(),30);if(t==='location')renderLocation();if(t==='share')renderShare();if(t==='destination')renderDest();if(t==='live')renderLive();if(t==='users')renderUsers()}
   $$('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
   window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.startsWith('f=')){location.reload();return}if(TABS.includes(h)&&h!==tab)setTab(h,true)});
 
   /* ---- design tab ---- */
   $('#palList').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button type="button" class="pal-btn" data-add="${k}"><span class="chip">${t.ic}</span>${t.n}</button>`).join('');
-  $('#palList').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const q=newQ(b.dataset.add);const i=F.questions.findIndex(x=>x.id===selQ);F.questions.splice(i<0?F.questions.length:i+1,0,q);selQ=q.id;changed();renderList();const li=$(`.qi[data-id="${q.id}"]`);if(li){li.scrollIntoView({behavior:'smooth',block:'nearest'});const inp=$('[data-k=label]',li);if(inp){inp.focus();inp.select()}}});
+  $('#palList').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||!CAN_EDIT)return;const q=newQ(b.dataset.add);const i=F.questions.findIndex(x=>x.id===selQ);F.questions.splice(i<0?F.questions.length:i+1,0,q);selQ=q.id;changed();renderList();const li=$(`.qi[data-id="${q.id}"]`);if(li){li.scrollIntoView({behavior:'smooth',block:'nearest'});const inp=$('[data-k=label]',li);if(inp){inp.focus();inp.select()}}});
   $('#fTitle').addEventListener('input',e=>{F.title=e.target.value;changed()});
   $('#fDesc').addEventListener('input',e=>{F.desc=e.target.value;changed()});
-  function renderDesign(){$('#fTitle').value=F.title;$('#fDesc').value=F.desc||'';$('#qCount').textContent=F.questions.length;renderList();renderPreview()}
+  function renderDesign(){$('#fTitle').readOnly=$('#fDesc').readOnly=!CAN_EDIT;$('#fTitle').value=F.title;$('#fDesc').value=F.desc||'';$('#qCount').textContent=F.questions.length;renderList();renderPreview()}
   function condParents(q){const idx=F.questions.indexOf(q);return F.questions.slice(0,idx).filter(p=>!['photo','signature'].includes(p.type))}
   function editorHTML(q){const T=TYPES[q.type],names=colNames(F),o=q.opts||[];let x='';
     x+=`<label class="f">Question<input type="text" data-k="label" value="${esc(q.label)}"></label>`;
@@ -915,11 +1410,11 @@ function startDesigner(){
         x+=`</div>`}}
     x+=`</fieldset>`;
     const i=F.questions.indexOf(q);
-    x+=`<div class="qe-actions"><button type="button" class="btn small" data-act="up"${i===0?' disabled':''}>Move up</button><button type="button" class="btn small" data-act="down"${i===F.questions.length-1?' disabled':''}>Move down</button><button type="button" class="btn small" data-act="dup">Duplicate</button><button type="button" class="btn small danger" data-act="del">Delete</button></div>`;
-    return `<div class="qe">${x}</div>`}
+    x+=`<div class="qe-actions edit-only"><button type="button" class="btn small" data-act="up"${i===0?' disabled':''}>Move up</button><button type="button" class="btn small" data-act="down"${i===F.questions.length-1?' disabled':''}>Move down</button><button type="button" class="btn small" data-act="dup">Duplicate</button><button type="button" class="btn small danger" data-act="del">Delete</button></div>`;
+    return `<div class="qe"><fieldset class="qe-in"${CAN_EDIT?'':' disabled'}>${x}</fieldset></div>`}
   function renderList(){const L_=$('#qlist');$('#qEmpty').hidden=F.questions.length>0;
     L_.innerHTML=F.questions.map((q,i)=>{const T=TYPES[q.type],sel=q.id===selQ;const dep=q.cond&&qById(q.cond.q);
-      return `<li class="qi${sel?' sel':''}" data-id="${q.id}"><div class="qi-row"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="chip">${T.ic}</span><span class="qi-num">${i+1}</span><button type="button" class="qi-title" data-act="select" aria-expanded="${sel}">${esc(q.label||'Untitled question')}${q.req?'<span class="req" aria-label="required">*</span>':''}</button>${dep?`<span class="badge cond" title="Shown only when “${esc(dep.label)}” matches">If…</span>`:''}<span class="qi-type">${T.n}</span></div>${sel?editorHTML(q):''}</li>`}).join('')}
+      return `<li class="qi${sel?' sel':''}" data-id="${q.id}"><div class="qi-row"><span class="grip edit-only" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="chip">${T.ic}</span><span class="qi-num">${i+1}</span><button type="button" class="qi-title" data-act="select" aria-expanded="${sel}">${esc(q.label||'Untitled question')}${q.req?'<span class="req" aria-label="required">*</span>':''}</button>${dep?`<span class="badge cond" title="Shown only when “${esc(dep.label)}” matches">If…</span>`:''}<span class="qi-type">${T.n}</span></div>${sel?editorHTML(q):''}</li>`}).join('')}
   const qlist=$('#qlist');
   qlist.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const li=b.closest('.qi'),q=qById(li.dataset.id),i=F.questions.indexOf(q);
     switch(b.dataset.act){
@@ -944,7 +1439,7 @@ function startDesigner(){
     if(r==='full'||el.dataset.k==='opts')renderList()});
   /* drag to reorder */
   let dragId=null;
-  qlist.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(g)g.closest('.qi').draggable=true});
+  qlist.addEventListener('pointerdown',e=>{const g=CAN_EDIT&&e.target.closest('.grip');if(g)g.closest('.qi').draggable=true});
   qlist.addEventListener('dragstart',e=>{const li=e.target.closest('.qi');if(!li||!li.draggable)return;dragId=li.dataset.id;li.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(x){}});
   qlist.addEventListener('dragover',e=>{if(!dragId)return;e.preventDefault();const li=e.target.closest('.qi');$$('.qi',qlist).forEach(x=>x.classList.remove('drop-before','drop-after'));if(!li||li.dataset.id===dragId)return;const r=li.getBoundingClientRect();li.classList.add(e.clientY>r.top+r.height/2?'drop-after':'drop-before')});
   qlist.addEventListener('drop',e=>{if(!dragId)return;e.preventDefault();const li=e.target.closest('.qi');if(li&&li.dataset.id!==dragId){const after=li.classList.contains('drop-after');const q=qById(dragId);F.questions.splice(F.questions.indexOf(q),1);let j=F.questions.findIndex(x=>x.id===li.dataset.id);F.questions.splice(after?j+1:j,0,q);fixConds();changed()}dragId=null;renderList()});
@@ -956,7 +1451,7 @@ function startDesigner(){
     if(locMap){locMap.remove();locMap=null}
     const seg=(name,val,opts)=>`<div class="segs" role="group">${opts.map(([v,l])=>`<button type="button" data-${name}="${v}" aria-pressed="${val===v}">${l}</button>`).join('')}</div>`;
     el.innerHTML=`<div class="tab-head"><div><h2>Location</h2><p>Choose what collectors map with each record and how they place it.</p></div></div>
-    <div class="two"><div class="card stack">
+    <div class="two"><div class="card"><fieldset class="qe-in"${CAN_EDIT?'':' disabled'}>
       <p class="eyebrow">What to map</p>${seg('geo',g.type,[['none','No location'],['point','Point'],['line','Line'],['polygon','Area']])}
       <p class="micro">${{none:'Records have no location.',point:'One spot per record: a building, a tree, an incident.',line:'A path per record: a road, a pipe, a walking route.',polygon:'An outline per record: a plot, a field, a flooded zone.'}[g.type]}</p>
       ${g.type==='none'?'':`
@@ -969,8 +1464,8 @@ function startDesigner(){
       <p class="micro">Collectors see the live accuracy. If it is worse than the target, they are told to wait or move to open sky, and can still capture if they must. The accuracy is saved with each record.</p>
       <p class="eyebrow" style="margin-top:6px">Background map</p>${seg('base',g.base||'streets',[['streets','Streets'],['satellite','Satellite']])}
       <label class="chk"><input type="checkbox" id="geoSwitch"${g.switch!==false?' checked':''}> Let collectors switch between streets and satellite</label>`}
-    </div>
-    ${g.type==='none'?'':`<div class="card stack"><p class="eyebrow">Start view</p><p class="micro">Where the map opens before GPS finds the collector. Pan and zoom to your survey area, then save the view.</p><div id="locMap" class="mini-map"></div><div class="row"><button type="button" class="btn primary small" id="useView">Use this view</button><span class="mono micro" id="locView">${g.center?g.center.map(n=>(+n).toFixed(4)).join(', '):''} · zoom ${g.zoom||2}</span></div></div>`}</div>`;
+    </fieldset></div>
+    ${g.type==='none'?'':`<div class="card stack"><p class="eyebrow">Start view</p><p class="micro">Where the map opens before GPS finds the collector. Pan and zoom to your survey area, then save the view.</p><div id="locMap" class="mini-map"></div><div class="row"><button type="button" class="btn primary small edit-only" id="useView">Use this view</button><span class="mono micro" id="locView">${g.center?g.center.map(n=>(+n).toFixed(4)).join(', '):''} · zoom ${g.zoom||2}</span></div></div>`}</div>`;
     el.onclick=e=>{const b=e.target.closest('[data-geo],[data-base],[data-acc],#useView');if(!b)return;
       if(b.dataset.geo){g.type=b.dataset.geo;changed();renderLocation();return}
       if(b.dataset.base){g.base=b.dataset.base;changed();renderLocation();return}
@@ -1190,6 +1685,64 @@ function reply_(o) {
   $('#expAllCsv').addEventListener('click',()=>{const r=allRecs();if(!r.length)return toast('No records loaded to export.');if(EMBED)return toast('Downloads are blocked in this preview. Use your hosted copy.','bad');download(slug(F.title)+'_merged_'+today()+'.csv',toCSV(r),'text/csv')});
   $('#clearLive').addEventListener('click',()=>{LIVE[F.id]={recs:new Map(),last:1,first:true,fitted:false};$('#importMsg').textContent='Loaded records cleared from this view. Your sheet is not affected.';drawLive()});
 
+  /* ---- people tab (admins) ---- */
+  let people=null,editLogin=null;
+  const showFormErr=(f,m)=>{const e=f&&f.querySelector('.cf-err');if(e){e.textContent=m||'';e.hidden=!m}};
+  async function renderUsers(){const el=$('#tab-users'),remote=S.cfg.mode==='remote';
+    el.innerHTML=`<div class="tab-head"><div><h2>People</h2><p>Everyone who can sign in to ${esc(remote?(S.cfg.name||'this workspace'):'GeoVision on this computer')}, and what their role lets them do.</p></div></div>
+    <div class="two"><div class="card stack" id="uList" aria-live="polite"><p class="micro">Loading people…</p></div>
+    <div class="stack">
+      <form class="card stack" id="addUser" novalidate><p class="eyebrow">Add a person</p>
+        <div class="grid2"><label class="f" for="nuLogin">Login ID<input id="nuLogin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. aisha.k"></label><label class="f" for="nuName">Full name<input id="nuName" autocomplete="off"></label></div>
+        <fieldset class="role-pick"><legend>Role</legend>${['analyst','admin'].map(r=>`<label class="opt"><input type="radio" name="nuRole" value="${r}"${r==='analyst'?' checked':''}><span><b>${ROLE_INFO[r].n}</b><small>${ROLE_INFO[r].d}</small></span></label>`).join('')}</fieldset>
+        <label class="f" for="nuPw">Temporary password<span class="pwgen"><input id="nuPw" class="mono" autocomplete="off" spellcheck="false" value="${tempPassword()}"><button type="button" class="btn small" data-gen="nuPw">New</button></span></label>
+        <p class="micro">They choose their own password the first time they sign in.</p>
+        <div class="row"><button class="btn primary" type="submit">Add person</button></div>
+        <p class="cf-err" id="nuErr" role="alert" hidden></p>
+        <div id="nuDone" hidden></div>
+      </form>
+      ${remote?`<div class="card stack"><p class="eyebrow">Sign-in link for your team</p><p class="micro">Opening this link connects their browser to this workspace, so they only type their login ID and password.</p><div class="linkrow" style="grid-template-columns:minmax(0,1fr) auto"><label for="teamLink" class="sr">Sign-in link</label><input id="teamLink" readonly value="${esc(APP_BASE()+'?ws='+encodeURIComponent(S.cfg.url))}"><button type="button" class="btn" data-copy="teamLink">Copy</button></div>
+        <details class="wsd"><summary>Workspace script</summary><p class="micro">Only needed if GeoVision asks you to update it: paste it over the old code, then Deploy › Manage deployments › Edit › New version.</p><div class="code"><pre id="wsPre2" tabindex="0">${esc(workspaceScript(S.cfg.name))}</pre><button type="button" class="btn small primary" data-copy="wsPre2">Copy script</button></div></details></div>`
+      :`<div class="note">These accounts work only in this browser on this computer. To let people sign in from their own computers, set up a Google Sheet workspace: sign out, then choose <b>Use a different workspace</b>.</div>`}
+      <div class="card stack"><p class="eyebrow">What each role can do</p><div class="tbl-wrap"><table class="perm"><thead><tr><th scope="col"><span class="sr">Permission</span></th><th scope="col">Admin</th><th scope="col">Analyst</th></tr></thead><tbody>${PERMS.map(([t,a,b])=>`<tr><th scope="row">${t}</th>${[a,b].map(v=>`<td>${v?'<span class="yes" aria-hidden="true">✓</span><span class="sr">Yes</span>':'<span class="no" aria-hidden="true">–</span><span class="sr">No</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="micro">Collectors don't need an account. They open the form link or scan its QR code.</p></div>
+    </div></div>`;
+    await loadPeople()}
+  async function loadPeople(){try{people=(await api('listUsers')).users;drawPeople()}catch(e){const b=$('#uList');if(b)b.innerHTML=`<p class="note bad">${esc(e.message)}</p><div class="row"><button type="button" class="btn small" data-ureload>Try again</button></div>`}}
+  function drawPeople(){const box=$('#uList');if(!box)return;const list=(people||[]).slice().sort((a,b)=>(a.role===b.role?0:a.role==='admin'?-1:1)||String(a.name).localeCompare(b.name));const admins=list.filter(u=>u.role==='admin'&&u.active).length;
+    box.innerHTML=`<div class="row" style="justify-content:space-between"><p class="eyebrow">${list.length} ${list.length===1?'person':'people'} · ${admins} active admin${admins===1?'':'s'}</p><button type="button" class="btn small ghost" data-ureload>Reload</button></div>
+    <div class="tbl-wrap"><table class="utable"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>
+    ${list.map(u=>{const me=u.login===ME.login,open=editLogin===u.login,st=!u.active?['off','Switched off']:u.mustChange?['pend','Temporary password']:['on','Active'];
+      return `<tr${open?' class="open"':''}><td><b>${esc(u.name)}</b>${me?' <span class="badge">You</span>':''}<br><span class="mono micro">${esc(u.login)}</span></td><td><span class="role-tag ${esc(u.role)}">${esc((ROLE_INFO[u.role]||{n:u.role}).n)}</span></td><td><span class="st ${st[0]}">${st[1]}</span></td><td class="micro">${u.lastLogin?esc(ago(u.lastLogin)):'Never'}</td><td class="act"><button type="button" class="btn small" data-uedit="${esc(u.login)}" aria-expanded="${open}">${open?'Close':'Edit'}</button></td></tr>${open?`<tr class="uedit-row"><td colspan="5">${editPersonHTML(u,me)}</td></tr>`:''}`}).join('')}
+    </tbody></table></div>`}
+  function editPersonHTML(u,me){return `<form class="uedit" data-login="${esc(u.login)}" novalidate>
+    <div class="grid2"><label class="f">Full name<input name="name" value="${esc(u.name)}" autocomplete="off"></label>
+    <fieldset class="role-seg"${me?' disabled':''}><legend>Role</legend><div class="segs">${['admin','analyst'].map(r=>`<label><input type="radio" name="role" value="${r}"${u.role===r?' checked':''}>${ROLE_INFO[r].n}</label>`).join('')}</div></fieldset></div>
+    <label class="chk"><input type="checkbox" name="active"${u.active?' checked':''}${me?' disabled':''}> Can sign in</label>
+    ${me?'<p class="micro">You cannot change your own role or switch yourself off. Change your password from your menu at the top right.</p>':`<label class="f">New temporary password <span class="micro">(leave empty to keep their password)</span><span class="pwgen"><input name="password" class="mono" autocomplete="off" spellcheck="false"><button type="button" class="btn small" data-gen>Generate</button></span></label>`}
+    <div class="row"><button class="btn primary small" type="submit">Save changes</button>${me?'':`<button type="button" class="btn small danger" data-udel="${esc(u.login)}">Remove person</button>`}</div>
+    <p class="cf-err" role="alert" hidden></p></form>`}
+  $('#tab-users').addEventListener('click',async e=>{const t=e.target;
+    if(t.closest('[data-ureload]')){editLogin=null;$('#uList').innerHTML='<p class="micro">Loading people…</p>';return loadPeople()}
+    const ed=t.closest('[data-uedit]');if(ed){editLogin=editLogin===ed.dataset.uedit?null:ed.dataset.uedit;drawPeople();const f=$('.uedit input[name=name]');if(f)f.focus();return}
+    const g=t.closest('[data-gen]');if(g){const i=g.dataset.gen?$('#'+g.dataset.gen):g.parentElement.querySelector('input');i.value=tempPassword();return}
+    const cp=t.closest('[data-copy]');if(cp){const src=$('#'+cp.dataset.copy);if(!(await copyText('value' in src?src.value:src.textContent,cp))&&'select' in src)src.select();return}
+    const del=t.closest('[data-udel]');if(del){if(del.dataset.armed!=='1'){del.dataset.armed='1';del.textContent='Tap again to remove';setTimeout(()=>{if(del.isConnected){del.dataset.armed='';del.textContent='Remove person'}},3500);return}
+      del.disabled=true;try{await api('deleteUser',{login:del.dataset.udel});people=people.filter(u=>u.login!==del.dataset.udel);editLogin=null;drawPeople();toast('Removed. They can no longer sign in.','ok')}catch(x){del.disabled=false;showFormErr(del.closest('form'),x.message)}}});
+  $('#tab-users').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');
+    if(f.id==='addUser'){const err=$('#nuErr');err.hidden=true;$('#nuDone').hidden=true;
+      try{const login=cleanLogin($('#nuLogin').value),name=cleanName($('#nuName').value),pw=cleanPw($('#nuPw').value.trim()),role=f.querySelector('input[name=nuRole]:checked').value;if(!name)throw new WsError('Enter their full name.');
+        busy(btn,true,'Adding…');const r=await api('saveUser',{create:true,user:{login,name,role},password:pw});people=(people||[]).concat([r.user]);drawPeople();
+        const remote=S.cfg.mode==='remote';const msg=`You have a GeoVision account (${ROLE_INFO[role].n}).\n${remote?`Sign in: ${APP_BASE()}?ws=${encodeURIComponent(S.cfg.url)}`:'Sign in on the GeoVision page of this computer.'}\nLogin ID: ${login}\nTemporary password: ${pw}\nYou will choose your own password after you sign in.`;
+        const d=$('#nuDone');d.hidden=false;d.innerHTML=`<div class="note ok stack"><b>${esc(name)} can sign in now.</b><span class="micro">Send them these details. The temporary password is not shown again.</span><label for="handoff" class="sr">Message to send</label><textarea id="handoff" rows="5" readonly class="mono">${esc(msg)}</textarea><div class="row"><button type="button" class="btn small primary" data-copy="handoff">Copy message</button></div></div>`;
+        $('#nuLogin').value='';$('#nuName').value='';$('#nuPw').value=tempPassword()}
+      catch(x){err.textContent=x.message;err.hidden=false}finally{busy(btn,false)}return}
+    if(f.classList.contains('uedit')){const login=f.dataset.login,cur=people.find(u=>u.login===login);showFormErr(f,'');
+      try{const name=cleanName(f.querySelector('input[name=name]').value);if(!name)throw new WsError('Enter their full name.');const roleEl=f.querySelector('input[name=role]:checked'),pwEl=f.querySelector('input[name=password]'),pw=pwEl?pwEl.value.trim():'';if(pw)cleanPw(pw);
+        busy(btn,true,'Saving…');const r=await api('saveUser',{user:{login,name,role:roleEl?roleEl.value:cur.role,active:f.querySelector('input[name=active]').checked},password:pw||undefined});
+        people=people.map(u=>u.login===login?r.user:u);
+        if(pw){editLogin=login;drawPeople();$('.uedit').insertAdjacentHTML('afterbegin',`<p class="note ok">New temporary password for ${esc(name)}: <b class="mono">${esc(pw)}</b>. They choose their own after signing in.</p>`)}else{editLogin=null;drawPeople();toast('Saved.','ok')}}
+      catch(x){busy(btn,false);showFormErr(f,x.message)}}});
+
   function renderAll(){renderFormSel();renderDesign();if(tab!=='design')setTab(tab,true)}
   renderAll();
   const h=location.hash.slice(1);setTab(TABS.includes(h)?h:'design',true);
@@ -1225,6 +1778,215 @@ function startHome(){
   root.onchange=async e=>{if(e.target.id!=='qrIn')return;const f=e.target.files[0];e.target.value='';if(!f)return;toast('Reading the QR code…');try{openForm(formFromText(await readQR(f)))}catch(x){err(x.message==='bad link'||x.message==='bad form'?'The QR code was read but the form inside is incomplete.':x.message);toast(x.message,'bad')}};
 }
 
+/* ================= SIGN-IN & WORKSPACES ================= */
+const ROLE_INFO={admin:{n:'Admin',d:'Designs and deletes forms, connects Google Sheets, manages people.'},analyst:{n:'Analyst',d:'Opens forms, shares links and posters, watches live data, exports records.'}};
+const PERMS=[['Design, edit and delete forms',1,0],['Connect sheets and change keys',1,0],['Add people and set roles',1,0],['Share links, QR codes and posters',1,1],['Watch the live map',1,1],['Import and export records',1,1]];
+const WS_KEY='gvc.ws',SESS_KEY='gvc.session';
+const WS_URL_RE=/^https:\/\/script\.google\.com\/(a\/[^/\s]+\/)?macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+class WsError extends Error{constructor(m,code){super(m);this.code=code||'error'}}
+function cleanLogin(v){v=String(v||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(v))throw new WsError('Login IDs are 3 to 32 characters: letters, numbers, dots, dashes or underscores, starting with a letter or number.','bad_login_id');return v}
+function cleanPw(p){p=String(p||'');if(p.length<8)throw new WsError('Passwords need at least 8 characters.','weak_password');if(p.length>128)throw new WsError('Passwords can have at most 128 characters.','weak_password');return p}
+const cleanName=s=>String(s||'').replace(/^[=+\-@\s]+/,'').trim().slice(0,80);
+function tempPassword(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint32Array(12);crypto.getRandomValues(b);const s=[...b].map(x=>a[x%a.length]).join('');return s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8)}
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const shortUrl=u=>String(u||'').replace(/^https:\/\//,'').replace(/(\/macros\/s\/)(.{6}).*(.{4})(\/exec)$/,'$1$2…$3$4');
+const APP_BASE=()=>(!EMBED&&!NATIVE&&/^https?:$/.test(location.protocol))?location.origin+location.pathname:WEB_APP;
+
+function remoteWS(url){return{mode:'remote',url,
+  async call(action,data){let res;
+    try{res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data||{})),redirect:'follow'})}
+    catch(e){throw new WsError(EMBED?'This preview inside Claude cannot reach Google. Open the app at its web address to use a Google Sheet workspace.':'Could not reach the workspace. Check your internet connection and try again.','network')}
+    let j;try{j=await res.json()}catch(e){throw new WsError('That address did not answer like a GeoVision workspace. Check that it ends in /exec and that access is set to Anyone.','bad_reply')}
+    if(!j||!j.ok)throw new WsError((j&&j.error)||'The workspace refused the request.',j&&j.code);return j}}}
+
+function localWS(){
+  const UK='gvc.local.users',SK='gvc.local.sessions',FK='gvc.local.fails',NAME='This computer';
+  const fail=(m,c)=>{throw new WsError(m,c)};
+  const users=()=>store.get(UK,[]);
+  const putUsers=u=>{if(!store.set(UK,u))fail('This browser would not save the account. Check that site storage is allowed.','storage')};
+  const find=l=>users().find(u=>u.login_id===l)||null;
+  const pub=u=>({login:u.login_id,name:u.name,role:u.role,active:!!u.active,mustChange:!!u.must_change,lastLogin:u.last_login||'',createdAt:u.created_at||'',createdBy:u.created_by||''});
+  const iso=()=>new Date().toISOString();
+  async function hash(pw,salt){if(!(window.crypto&&crypto.subtle))fail('This browser can only protect passwords on a secure (https) page.','insecure');const en=new TextEncoder();const k=await crypto.subtle.importKey('raw',en.encode(String(pw||'')),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:en.encode(salt),iterations:210000,hash:'SHA-256'},k,256);return 'p$'+btoa(String.fromCharCode(...new Uint8Array(b)))}
+  async function verify(pw,u){if(!pw||!u)return false;const h=await hash(pw,u.salt);let d=h.length^u.hash.length;for(let i=0;i<Math.min(h.length,u.hash.length);i++)d|=h.charCodeAt(i)^u.hash.charCodeAt(i);return d===0}
+  async function withPw(u,pw){u.salt=uid(16);u.hash=await hash(pw,u.salt);return u}
+  function session(login,remember){const ss=store.get(SK,{}),now=Date.now();for(const k in ss)if(ss[k].exp<now)delete ss[k];const t=uid(32);ss[t]={login,exp:now+(remember?30*864e5:12*36e5)};if(!store.set(SK,ss))fail('This browser would not keep you signed in. Check that site storage is allowed.','storage');return{session:t,user:pub(find(login)),name:NAME}}
+  function endSessions(login,except){const ss=store.get(SK,{});for(const k in ss)if(ss[k].login===login&&k!==except)delete ss[k];store.set(SK,ss)}
+  function auth(r,role,allowMust){const ss=store.get(SK,{}),s=ss[r.session];if(!s||s.exp<Date.now())fail('Your session has ended. Sign in again.','session');const u=find(s.login);if(!u||!u.active)fail('Your session has ended. Sign in again.','session');if(u.must_change&&!allowMust)fail('Choose your own password before you continue.','must_change');if(role&&u.role!==role)fail('Your role cannot do this. Ask an admin.','forbidden');return u}
+  const admins=()=>users().filter(u=>u.role==='admin'&&u.active).length;
+  const A={
+    status:()=>({name:NAME,hasUsers:users().length>0}),
+    async setup(r){if(users().length)fail('This computer already has an admin. Sign in instead.','setup_done');const login=cleanLogin(r.login);cleanPw(r.password);putUsers([await withPw({login_id:login,name:cleanName(r.name)||login,role:'admin',active:true,must_change:false,created_at:iso(),created_by:login},r.password)]);return session(login,r.remember)},
+    async login(r){const login=String(r.login||'').trim().toLowerCase(),fs=store.get(FK,{}),f=fs[login]||{n:0,t:0};if(f.n>=5&&Date.now()-f.t<9e5)fail('Too many wrong passwords. Wait 15 minutes, or ask an admin to set a new password for you.','locked');
+      const u=find(login),ok=u?await verify(r.password,u):(await hash(r.password||'x','timing'),false);
+      if(!ok){fs[login]={n:(Date.now()-f.t<9e5?f.n:0)+1,t:Date.now()};store.set(FK,fs);fail('Login ID or password is wrong.','bad_login')}
+      if(!u.active)fail('This account is switched off. Ask an admin to switch it back on.','inactive');delete fs[login];store.set(FK,fs);
+      const all=users();all.find(x=>x.login_id===login).last_login=iso();putUsers(all);return session(login,r.remember)},
+    logout(r){const ss=store.get(SK,{});delete ss[r.session];store.set(SK,ss);return{}},
+    me:r=>({user:pub(auth(r,null,true)),name:NAME}),
+    async changePassword(r){const u=auth(r,null,true);if(!(await verify(r.old,u)))fail('Your current password is wrong.','bad_password');cleanPw(r.password);if(r.password===r.old)fail('Choose a password that is different from the current one.','weak_password');
+      const all=users(),x=all.find(y=>y.login_id===u.login_id);await withPw(x,r.password);x.must_change=false;putUsers(all);endSessions(u.login_id,r.session);return{user:pub(x)}},
+    listForms(r){auth(r);return{forms:Object.values(store.get('gvc.forms',{}))}},
+    saveForm(r){auth(r,'admin');const fs=store.get('gvc.forms',{});fs[r.form.id]=r.form;if(!store.set('gvc.forms',fs))fail('This browser would not save the form. Its storage may be full; delete forms you no longer need.','storage');return{updated:iso()}},
+    deleteForm(r){auth(r,'admin');const fs=store.get('gvc.forms',{});delete fs[r.id];store.set('gvc.forms',fs);return{}},
+    listUsers(r){auth(r,'admin');return{users:users().map(pub)}},
+    async saveUser(r){const me=auth(r,'admin'),x=r.user||{},login=cleanLogin(x.login),all=users(),ex=all.find(u=>u.login_id===login);
+      if(r.create&&ex)fail(`Someone already has the login ID "${login}". Choose another.`,'exists');if(!r.create&&!ex)fail('That person is no longer here. Reload the list.','missing');
+      const role=x.role||(ex&&ex.role);if(!ROLE_INFO[role])fail('Choose a role: Admin or Analyst.','bad_role');const active=x.active!==false;
+      if(login===me.login_id&&(role!=='admin'||!active))fail('You cannot remove your own admin access. Ask another admin to do it.','self');
+      if(ex&&ex.role==='admin'&&ex.active&&(role!=='admin'||!active)&&admins()<2)fail('The workspace needs at least one active admin. Make someone else an admin first.','last_admin');
+      let u=ex||{login_id:login,created_at:iso(),created_by:me.login_id,must_change:true};Object.assign(u,{name:cleanName(x.name)||login,role,active});
+      if(r.create||r.password){if(!r.create&&login===me.login_id)fail('Change your own password from your menu.','self');cleanPw(r.password);await withPw(u,r.password);u.must_change=true}
+      if(!ex)all.push(u);putUsers(all);if(!r.create&&(r.password||!active))endSessions(login);return{user:pub(u)}},
+    deleteUser(r){const me=auth(r,'admin'),login=String(r.login||'').toLowerCase();if(login===me.login_id)fail('You cannot remove yourself. Ask another admin.','self');const u=find(login);if(!u)return{};if(u.role==='admin'&&u.active&&admins()<2)fail('The workspace needs at least one active admin.','last_admin');putUsers(users().filter(x=>x.login_id!==login));endSessions(login);return{}}
+  };
+  return{mode:'local',url:'',async call(action,data){const f=A[action];if(!f)throw new WsError('Unknown request.','bad_request');return Object.assign({ok:true},await f(data||{}))}};
+}
+const wsFromCfg=c=>c&&c.mode==='remote'&&WS_URL_RE.test(c.url||'')?remoteWS(c.url):c&&c.mode==='local'?localWS():null;
+let MEM_SESSION=null;
+function saveSession(S){const v={token:S.token,user:S.user,cfg:S.cfg,keep:!!S.keep};MEM_SESSION=v;try{const keep=S.keep?localStorage:sessionStorage,other=S.keep?sessionStorage:localStorage;keep.setItem(SESS_KEY,JSON.stringify(v));other.removeItem(SESS_KEY)}catch(e){}}
+function loadSession(){try{const v=sessionStorage.getItem(SESS_KEY)||localStorage.getItem(SESS_KEY);return v?JSON.parse(v):MEM_SESSION}catch(e){return MEM_SESSION}}
+function clearSession(){MEM_SESSION=null;try{sessionStorage.removeItem(SESS_KEY);localStorage.removeItem(SESS_KEY)}catch(e){}}
+function setupCode(){let c=store.get('gvc.setupCode','');if(!c){c=uid(14);store.set('gvc.setupCode',c)}return c}
+function workspaceScript(name){const t=$('#ws-script').textContent.replace(/^\s*\n/,'');return t.split('__SETUP_CODE__').join(setupCode()).split('__NAME__').join(String(name||'GeoVision team').replace(/['\\\n\r*\/]/g,'').slice(0,60)||'GeoVision team').split('__DATE__').join(today())}
+
+/* ---- sign-in page ---- */
+function authShell(inner){const a=$('#auth');a.hidden=false;document.body.classList.add('is-auth');document.title='Sign in · GeoVision';
+  if(!a.dataset.built){a.dataset.built='1';a.innerHTML=`<aside class="auth-side gut"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><b>GeoVision</b><span>Field data collection</span></div>
+    <div class="side-body"><h2 class="side-h">One workspace, two roles.</h2><ul class="roles-list">${Object.entries(ROLE_INFO).map(([k,r])=>`<li><span class="role-tag ${k}">${r.n}</span><p>${r.d}</p></li>`).join('')}</ul></div>
+    <p class="side-foot">Collectors never sign in. They open the form link or scan the QR code on the poster.</p></aside>
+    <main class="auth-main gut"><div class="auth-card" id="authCard"></div></main>`}
+  const c=$('#authCard');c.innerHTML=inner;const f=[...c.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([readonly])')].find(i=>!i.value);if(f&&matchMedia('(pointer:fine)').matches)setTimeout(()=>f.focus(),40)}
+const authErr=m=>{const e=$('#authErr');if(e){e.textContent=m||'';e.hidden=!m}};
+function busy(btn,on,label){if(!btn)return;if(on){btn.dataset.label=btn.textContent;btn.textContent=label||'Working…';btn.disabled=true}else{btn.textContent=btn.dataset.label||btn.textContent;btn.disabled=false}}
+const pwField=(id,label,ac)=>`<label class="f" for="${id}">${label}<span class="pwwrap"><input id="${id}" type="password" autocomplete="${ac}" required><button type="button" class="pwtoggle" data-pwt="${id}" aria-label="Show password" aria-pressed="false">Show</button></span></label>`;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pwt]');if(!t)return;const i=document.getElementById(t.dataset.pwt);const show=i.type==='password';i.type=show?'text':'password';t.textContent=show?'Hide':'Show';t.setAttribute('aria-pressed',show);t.setAttribute('aria-label',show?'Hide password':'Show password')});
+
+function authView(view,o){o=o||{};const cfg=store.get(WS_KEY,null);
+  if(view==='loading'){authShell(`<div class="auth-loading" role="status"><span class="spin" aria-hidden="true"></span><p>${esc(o.msg||'Checking your sign-in…')}</p></div>`);return}
+  if(view==='welcome'){
+    authShell(`<div><p class="eyebrow">First time on this computer</p><h1>Choose where sign-in lives</h1><p class="auth-sub">GeoVision asks everyone for a login ID. Pick where accounts and forms are kept.</p></div>
+    <div class="choices">
+      <button type="button" class="choice" data-go="connect"${EMBED?' disabled':''}><b>Set up a Google Sheet workspace</b><span>For a team. You own the sheet, and everyone signs in from their own computer.</span></button>
+      <button type="button" class="choice" data-go="join"${EMBED?' disabled':''}><b>Join a workspace</b><span>An admin already set one up. Paste the workspace address they sent you.</span></button>
+      <button type="button" class="choice" data-go="local"><b>This computer only</b><span>For one person or one office computer. Accounts and forms stay in this browser.</span></button>
+    </div>
+    ${EMBED?`<p class="note">This preview runs inside Claude and cannot reach Google, so only <b>This computer only</b> works here. For a team workspace, open <span class="mono">${esc(WEB_APP.replace('https://',''))}</span>.</p>`:''}
+    <p class="cf-err" id="authErr" role="alert" hidden></p>
+    ${cfg?'<button type="button" class="linkbtn" data-go="signin">Back to sign in</button>':''}`);
+    $('#authCard').onclick=async e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+      if(g==='local'){const ws=localWS();const r=await ws.call('status');store.set(WS_KEY,{mode:'local',name:r.name});authView(r.hasUsers?'signin':'firstadmin')}
+      else authView(g)};return}
+  if(view==='connect'){const name=o.name||store.get('gvc.wsName','GeoVision team');
+    authShell(`<div><p class="eyebrow">Step 1 of 2 · about 3 minutes</p><h1>Connect a Google Sheet</h1><p class="auth-sub">Accounts and forms live in a Google Sheet that you own. You do this once; your team then only signs in.</p></div>
+    <label class="f" for="wsName">Workspace name<input id="wsName" value="${esc(name)}" maxlength="60"></label>
+    <ol class="steps">
+      <li><span>Create a Google Sheet at <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and name it “GeoVision workspace”.</span></li>
+      <li><span>Open <b>Extensions › Apps Script</b>, delete the sample code, paste the script below and click <b>Save</b>.</span></li>
+      <li><span><b>Deploy › New deployment › Web app</b>. Execute as <b>Me</b>, Who has access <b>Anyone</b>. Click <b>Deploy</b> and approve access.</span></li>
+      <li><span>Copy the <b>Web app URL</b> (it ends in <span class="mono">/exec</span>) and paste it below.</span></li>
+    </ol>
+    <div class="code"><pre id="wsPre" tabindex="0">${esc(workspaceScript(name))}</pre><button type="button" class="btn small primary" id="wsCopy">Copy script</button></div>
+    <form class="auth-form" id="authForm" novalidate>
+      <label class="f" for="wsUrl">Workspace address<input id="wsUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <button class="btn primary big" type="submit">Check workspace</button>
+      <p class="cf-err" id="authErr" role="alert" hidden></p>
+    </form>
+    <p class="micro">“Anyone” lets this page reach the script. The sheet itself stays private to you, and each person only gets what their role allows.</p>
+    <button type="button" class="linkbtn" data-go="welcome">Back</button>`);
+    const nm=$('#wsName');nm.oninput=()=>{store.set('gvc.wsName',nm.value);$('#wsPre').textContent=workspaceScript(nm.value)};
+    $('#wsCopy').onclick=async e=>{if(!(await copyText($('#wsPre').textContent,e.target))){const r=document.createRange();r.selectNodeContents($('#wsPre'));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+    bindJoin();return}
+  if(view==='join'){
+    authShell(`<div><p class="eyebrow">Join a workspace</p><h1>Paste the workspace address</h1><p class="auth-sub">Your admin can copy it from the People tab. It starts with script.google.com and ends in /exec.</p></div>
+    <form class="auth-form" id="authForm" novalidate>
+      <label class="f" for="wsUrl">Workspace address<input id="wsUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <button class="btn primary big" type="submit">Continue</button>
+      <p class="cf-err" id="authErr" role="alert" hidden></p>
+    </form>
+    <button type="button" class="linkbtn" data-go="welcome">Back</button>`);bindJoin();return}
+  if(view==='firstadmin'){const remote=cfg&&cfg.mode==='remote';const needCode=remote&&(o.askCode||!store.get('gvc.setupCode',''));
+    authShell(`<div><p class="eyebrow">${remote?'Step 2 of 2':'This computer'}</p><h1>Create the first admin</h1><p class="auth-sub">That's you. After signing in you can add analysts and other admins from the People tab.</p></div>
+    <form class="auth-form" id="authForm" novalidate>
+      <label class="f" for="faId">Login ID<input id="faId" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="e.g. rahul.k"></label>
+      <label class="f" for="faName">Full name<input id="faName" autocomplete="name" required></label>
+      ${pwField('faPw','Password','new-password')}${pwField('faPw2','Repeat password','new-password')}
+      ${needCode?`<label class="f" for="faCode">Setup code <span class="micro">(the SETUP_CODE line near the top of the script)</span><input id="faCode" class="mono" autocomplete="off" spellcheck="false"></label>`:''}
+      <label class="chk"><input type="checkbox" id="faKeep"> Keep me signed in on this computer</label>
+      <button class="btn primary big" type="submit">Create admin and sign in</button>
+      <p class="cf-err" id="authErr" role="alert" hidden></p>
+    </form>
+    <p class="micro">Login IDs use letters, numbers, dots, dashes or underscores. Passwords need at least 8 characters.</p>
+    <button type="button" class="linkbtn" data-go="welcome">Back</button>`);
+    $('#authCard').onclick=e=>{const b=e.target.closest('[data-go]');if(b)authView(b.dataset.go)};
+    $('#authForm').onsubmit=async e=>{e.preventDefault();const btn=$('#authForm button[type=submit]');authErr('');
+      try{const login=cleanLogin($('#faId').value);const pw=cleanPw($('#faPw').value);if(pw!==$('#faPw2').value)throw new WsError('The two passwords are different.');const name=cleanName($('#faName').value);if(!name)throw new WsError('Enter your full name.');
+        busy(btn,true,'Creating…');const ws=wsFromCfg(store.get(WS_KEY,null));const keep=$('#faKeep').checked;
+        const r=await ws.call('setup',{login,name,password:pw,remember:keep,code:needCode?$('#faCode').value.trim():setupCode(),forms:remote?Object.values(store.get('gvc.forms',{})):[]});
+        const c=store.get(WS_KEY,{});c.name=r.name;store.set(WS_KEY,c);store.set('gvc.lastLogin',login);enter({token:r.session,user:r.user,cfg:c,keep})}
+      catch(x){busy(btn,false);if(x.code==='bad_code'&&!needCode){authView('firstadmin',{askCode:true});authErr('The setup code from this computer does not match the script. Paste the code from the script.');return}if(x.code==='setup_done'){authView('signin',{error:x.message});return}authErr(x.message)}};return}
+  if(view==='signin'){if(!cfg){authView('welcome');return}const local=cfg.mode==='local';const last=o.login||store.get('gvc.lastLogin','');
+    authShell(`<div><p class="eyebrow">${local?'This computer':'Workspace'}</p><h1>Sign in</h1><p class="auth-sub">${local?'Accounts on this computer only.':`to ${esc(cfg.name||'your GeoVision workspace')}`}</p></div>
+    <form class="auth-form" id="authForm" novalidate>
+      <label class="f" for="liId">Login ID<input id="liId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(last)}"></label>
+      ${pwField('liPw','Password','current-password')}
+      <label class="chk"><input type="checkbox" id="liKeep"${store.get('gvc.keep',false)?' checked':''}> Keep me signed in on this computer</label>
+      <button class="btn primary big" type="submit">Sign in</button>
+      <p class="cf-err" id="authErr" role="alert"${o.error?'':' hidden'}>${esc(o.error||'')}</p>
+    </form>
+    <div class="auth-foot"><p>Forgot your password? Ask an admin of this workspace to set a new one.</p>
+      ${local?'':`<p class="ws-line" title="${esc(cfg.url)}"><span class="dot" aria-hidden="true"></span><span class="mono">${esc(shortUrl(cfg.url))}</span></p>`}
+      <button type="button" class="linkbtn" data-go="welcome">Use a different workspace</button></div>`);
+    $('#authCard').onclick=e=>{const b=e.target.closest('[data-go]');if(b)authView(b.dataset.go)};
+    $('#authForm').onsubmit=async e=>{e.preventDefault();const btn=$('#authForm button[type=submit]');authErr('');
+      const id=$('#liId').value.trim(),pw=$('#liPw').value;if(!id||!pw){authErr(!id?'Enter your login ID.':'Enter your password.');return}
+      busy(btn,true,'Signing in…');const keep=$('#liKeep').checked;store.set('gvc.keep',keep);
+      try{const ws=wsFromCfg(cfg);const r=await ws.call('login',{login:id,password:pw,remember:keep});cfg.name=r.name||cfg.name;store.set(WS_KEY,cfg);store.set('gvc.lastLogin',r.user.login);
+        const S={token:r.session,user:r.user,cfg,keep};if(r.user.mustChange){saveSession(S);authView('newpassword',{S,old:pw});return}enter(S)}
+      catch(x){busy(btn,false);authErr(x.message);$('#liPw').select()}};return}
+  if(view==='newpassword'){const S=o.S;
+    authShell(`<div><p class="eyebrow">One more step</p><h1>Choose your own password</h1><p class="auth-sub">${esc(S.user.name)}, an admin gave you a temporary password. Pick one that only you know.</p></div>
+    <form class="auth-form" id="authForm" novalidate>
+      <input type="text" name="username" autocomplete="username" value="${esc(S.user.login)}" hidden>
+      ${o.old?'':pwField('npOld','Temporary password','current-password')}
+      ${pwField('npPw','New password','new-password')}${pwField('npPw2','Repeat new password','new-password')}
+      <button class="btn primary big" type="submit">Save password and continue</button>
+      <p class="cf-err" id="authErr" role="alert" hidden></p>
+    </form><p class="micro">At least 8 characters.</p>
+    <button type="button" class="linkbtn" id="npOut">Sign out</button>`);
+    $('#npOut').onclick=()=>{clearSession();authView('signin')};
+    $('#authForm').onsubmit=async e=>{e.preventDefault();const btn=$('#authForm button[type=submit]');authErr('');
+      try{const pw=cleanPw($('#npPw').value);if(pw!==$('#npPw2').value)throw new WsError('The two passwords are different.');busy(btn,true,'Saving…');
+        const r=await wsFromCfg(S.cfg).call('changePassword',{session:S.token,old:o.old||$('#npOld').value,password:pw});S.user=r.user;toast('Password saved.','ok');enter(S)}
+      catch(x){busy(btn,false);if(x.code==='session'){clearSession();authView('signin',{error:x.message});return}authErr(x.message)}};return}
+}
+function bindJoin(){
+  $('#authCard').onclick=e=>{const b=e.target.closest('[data-go]');if(b)authView(b.dataset.go)};
+  $('#authForm').onsubmit=async e=>{e.preventDefault();const btn=$('#authForm button[type=submit]');authErr('');const url=$('#wsUrl').value.trim();
+    if(!WS_URL_RE.test(url)){authErr('That is not a workspace address. It starts with https://script.google.com/macros/s/ and ends in /exec.');return}
+    busy(btn,true,'Checking…');
+    try{const r=await remoteWS(url).call('status');store.set(WS_KEY,{mode:'remote',url,name:r.name});clearSession();authView(r.hasUsers?'signin':'firstadmin')}
+    catch(x){busy(btn,false);authErr(x.message)}}}
+
+async function enter(S){S.ws=wsFromCfg(S.cfg);saveSession(S);authView('loading',{msg:'Loading forms…'});
+  try{const r=await S.ws.call('listForms',{session:S.token});$('#auth').hidden=true;document.body.classList.remove('is-auth');startDesigner(S,r.forms||[])}
+  catch(e){if(e.code==='session'||e.code==='must_change')clearSession();authView('signin',{error:e.message})}}
+
+async function startAuth(){
+  window.addEventListener('hashchange',()=>{if(/^#f=/.test(location.hash)&&!$('#auth').hidden)location.reload()});
+  const p=new URLSearchParams(location.search),wp=p.get('ws');
+  if(wp!==null){p.delete('ws');try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash)}catch(e){}
+    const cur=store.get(WS_KEY,null);
+    if(!WS_URL_RE.test(wp))toast('That sign-in link has an address GeoVision does not accept, so it was ignored.','bad');
+    else if(!cur||cur.url!==wp){authView('loading',{msg:'Checking the workspace…'});try{const r=await remoteWS(wp).call('status');store.set(WS_KEY,{mode:'remote',url:wp,name:r.name});clearSession();authView(r.hasUsers?'signin':'firstadmin');return}catch(x){authView('join');$('#wsUrl').value=wp;authErr(x.message);return}}}
+  const cfg=store.get(WS_KEY,null),ws=wsFromCfg(cfg),s=loadSession();
+  if(!ws){authView('welcome');return}
+  if(s&&s.token&&s.cfg&&s.cfg.mode===cfg.mode&&(s.cfg.url||'')===(cfg.url||'')){authView('loading');
+    try{const r=await ws.call('me',{session:s.token});const S=Object.assign({},s,{user:r.user,cfg});if(r.user.mustChange){authView('newpassword',{S});return}enter(S);return}
+    catch(e){clearSession();authView('signin',e.code==='session'?{}:{error:e.message});return}}
+  authView('signin');
+}
+
 /* ================= boot ================= */
 function boot(){
   if(!EMBED&&!NATIVE&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1232,7 +1994,7 @@ function boot(){
   if(m){try{startCollector(decodeForm(m[1]));return}catch(e){document.body.innerHTML='<main class="c-main gut"><h2>This form link is incomplete</h2><p>Part of the link may have been cut off when it was copied. Ask your coordinator to send it again, or scan the QR code.</p></main>';return}}
   const app=/[?&]app\b/.test(location.search);
   if(NATIVE||app){if(!/[?&]home\b/.test(location.search)){const last=store.get('gvc.lastForm',null);if(last){startCollector(last);return}}startHome();return}
-  startDesigner();
+  startAuth();
 }
 boot();
 })();

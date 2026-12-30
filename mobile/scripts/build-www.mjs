@@ -1,6 +1,6 @@
 // Builds mobile/www from the web app in the repo root, with every library and font bundled
 // so the installed app works with no internet.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, readdirSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +16,9 @@ const vendor = {
   'leaflet.js': 'leaflet/dist/leaflet.js',
   'lz-string.min.js': 'lz-string/libs/lz-string.min.js',
   'jsQR.js': 'jsqr/dist/jsQR.js',
-  'qrcode.min.js': 'qrcodejs2/qrcode.min.js'
+  'qrcode.min.js': 'qrcodejs2/qrcode.min.js',
+  'tf.min.js': '@tensorflow/tfjs/dist/tf.min.js',
+  'mobilenet.min.js': '@tensorflow-models/mobilenet/dist/mobilenet.min.js'
 };
 for (const [out, src] of Object.entries(vendor)) copyFileSync(join(nm, src), join(www, 'vendor', out));
 
@@ -44,8 +46,12 @@ swap('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js', 'vendor/
 swap('https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js', 'vendor/lz-string.min.js');
 swap('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', 'vendor/qrcode.min.js');
 swap('https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js', 'vendor/jsQR.js');
+swap('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js', 'vendor/tf.min.js');
+swap('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js', 'vendor/mobilenet.min.js');
 html = html.replace('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">');
 writeFileSync(join(www, 'index.html'), html);
 copyFileSync(join(mobile, '..', 'icon-512.png'), join(www, 'icon-512.png'));
+// On-device AI model for the AI photo question
+cpSync(join(mobile, '..', 'models'), join(www, 'models'), { recursive: true });
 console.log('www built:', readdirSync(www).join(', '));

@@ -93,6 +93,11 @@ label.f{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
 .brand{display:flex;align-items:center;gap:10px}
 .brand b{font-family:var(--f-disp);font-size:23px;font-weight:700;letter-spacing:.03em}
 .brand span{font:500 11px var(--f-mono);letter-spacing:.09em;text-transform:uppercase;opacity:.72}
+.credit{font-size:12.5px;line-height:1.3}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.d-top .credit{color:var(--on-band);opacity:.78}
+.c-credit{text-align:center;color:var(--muted);padding:0 10px}
+@media (max-width:700px){.d-top .credit{display:none}}
 .brand-mark{width:26px;height:26px;border-radius:50%;background:var(--accent);position:relative;flex:none}
 .brand-mark::before,.brand-mark::after{content:"";position:absolute;background:var(--band)}
 .brand-mark::before{left:12px;top:4px;width:2px;height:18px}
@@ -373,6 +378,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
   <header class="d-top">
     <div class="d-top-in gut">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><b>GeoVision</b><span>Field data collection</span></div>
+      <p class="credit" data-credit></p>
       <div class="formpick">
         <label for="formSel" class="sr">Form</label>
         <select id="formSel"></select>
@@ -477,6 +483,8 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 (function(){
 'use strict';
 /* ================= basics ================= */
+const AUTHOR={name:'Rahul Gawai',linkedin:''}; // paste the LinkedIn profile address in linkedin
+function creditHTML(){const n=String(AUTHOR.name).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');const u=/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//.test(AUTHOR.linkedin)?AUTHOR.linkedin:'';return u?`App created by <a href="${u.replace(/"/g,'%22')}" target="_blank" rel="noopener">${n} on LinkedIn</a>`:`App created by ${n}`}
 const EMBED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -797,6 +805,7 @@ function startCollector(form){
     <div class="c-who"><label for="who">Your name</label><input id="who" type="text" autocomplete="name" placeholder="Saved on this phone, sent with each record"></div>
     <div id="cForm"></div>
     <p class="c-foot">Each record is saved on this phone first${dest?', then sent automatically. No signal? Keep going; saved records send when you are back online.':'. Export your records from the status button at the top and send the file to your coordinator.'}</p>
+    <p class="credit c-credit">${creditHTML()}</p>
   </main>
   <div class="sheet" id="recSheet" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle"><div class="sheet-card">
     <div class="sheet-head"><h2 id="recTitle">My records</h2><button type="button" class="btn ghost small" data-x>Close</button></div>
@@ -1215,6 +1224,7 @@ function startHome(){
     <div class="cf-q"><label class="cf-label" for="linkIn">Paste a form link</label><div class="linkrow" style="grid-template-columns:minmax(0,1fr) auto"><input id="linkIn" type="url" placeholder="https://…#f=…" autocomplete="off"><button type="button" class="btn" id="linkGo">Open</button></div><p class="cf-err" id="homeErr" hidden></p></div>
     ${list.length?`<p class="eyebrow" style="margin-top:6px">Forms on this phone</p><ol class="rec-list">${list.map((f,i)=>`<li class="rec"><b>${esc(f.title||'Untitled form')}</b><span><button type="button" class="btn small primary" data-open="${i}">Open</button> <button type="button" class="btn small ghost" data-forget="${i}" aria-label="Remove ${esc(f.title)} from this phone">Remove</button></span><small>${(f.questions||[]).length} questions · ${f.geo&&f.geo.type!=='none'?{point:'point',line:'line',polygon:'area'}[f.geo.type]:'no location'} · opened ${esc(ago(new Date(f._opened||Date.now()).toISOString()))}</small></li>`).join('')}</ol><p class="micro">Removing a form keeps any records you already saved with it.</p>`:''}
     <p class="c-foot">Designing forms? Open <span class="mono">${esc(WEB_APP.replace('https://',''))}</span> on a computer.</p>
+    <p class="credit c-credit">${creditHTML()}</p>
   </main>`};
   draw();
   const err=m=>{const e=$('#homeErr');e.textContent=m||'';e.hidden=!m};
@@ -1227,6 +1237,7 @@ function startHome(){
 
 /* ================= boot ================= */
 function boot(){
+  document.querySelectorAll('[data-credit]').forEach(e=>e.innerHTML=creditHTML());
   if(!EMBED&&!NATIVE&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   const m=/^#f=(.+)$/.exec(location.hash);
   if(m){try{startCollector(decodeForm(m[1]));return}catch(e){document.body.innerHTML='<main class="c-main gut"><h2>This form link is incomplete</h2><p>Part of the link may have been cut off when it was copied. Ask your coordinator to send it again, or scan the QR code.</p></main>';return}}

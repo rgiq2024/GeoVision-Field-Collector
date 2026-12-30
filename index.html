@@ -483,7 +483,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 (function(){
 'use strict';
 /* ================= basics ================= */
-const AUTHOR={name:'Rahul Gawai',linkedin:''}; // paste the LinkedIn profile address in linkedin
+const AUTHOR={name:'Rahul Gawai',linkedin:'https://www.linkedin.com/in/gi-rahul-gawai-08084a27/'}; // paste the LinkedIn profile address in linkedin
 function creditHTML(){const n=String(AUTHOR.name).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');const u=/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//.test(AUTHOR.linkedin)?AUTHOR.linkedin:'';return u?`App created by <a href="${u.replace(/"/g,'%22')}" target="_blank" rel="noopener">${n} on LinkedIn</a>`:`App created by ${n}`}
 const EMBED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];

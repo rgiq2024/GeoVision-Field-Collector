@@ -1,0 +1,45 @@
+name: Fetch AI model
+
+# Downloads the MobileNet image model used by the "AI photo" question so the
+# app can serve it itself and work offline. Runs once when this file changes.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fetch-model.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download MobileNet v2 (alpha 0.5, 224 px) for TensorFlow.js
+        run: |
+          set -euo pipefail
+          D=models/mobilenet_v2_050_224
+          mkdir -p "$D"
+          ok=""
+          for BASE in \
+            "https://tfhub.dev/google/imagenet/mobilenet_v2_050_224/classification/2" \
+            "https://www.kaggle.com/models/google/mobilenet-v2/TfJs/050-224-classification/2"; do
+            echo "Trying $BASE"
+            if curl -fsSL --retry 3 "$BASE/model.json?tfjs-format=file" -o "$D/model.json" && python3 -c "import json,sys;json.load(open('$D/model.json'))['weightsManifest']"; then
+              for p in $(python3 -c "import json;m=json.load(open('$D/model.json'));print('\n'.join(x for g in m['weightsManifest'] for x in g['paths']))"); do
+                curl -fsSL --retry 3 "$BASE/$p?tfjs-format=file" -o "$D/$p"
+              done
+              ok=1; echo "::notice::Model downloaded from $BASE"; break
+            fi
+          done
+          [ -n "$ok" ] || { echo "::error::Could not download the model from any source"; exit 1; }
+          ls -la "$D"; echo "::notice::Model size $(du -sh "$D" | cut -f1), files: $(ls "$D" | tr '\n' ' ')"
+      - name: Commit the model files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -m "Add MobileNet model files for on-device detection"
+          git push

@@ -191,6 +191,14 @@ label.f{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
 .ai-q{display:grid;gap:10px}
 .ai-photo{width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
 .ai-out:empty{display:none}
+.ai-out{display:grid;gap:8px}
+.ai-photo.contain{object-fit:contain;max-height:420px;background:var(--sunk)}
+.ai-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.ai-list li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4px}
+.ai-list li:last-child{border-bottom:0}
+.ai-list b{font:600 17px var(--f-body)}
+.ai-list span{font:500 13px var(--f-mono);color:var(--muted);white-space:nowrap}
+.ai-q .ai-photo{object-fit:contain;max-height:360px;background:var(--sunk)}
 .ai-card{display:grid;gap:4px;padding:12px 14px;border-radius:10px;background:var(--sunk);border-left:4px solid var(--muted)}
 .ai-card.hit{border-left-color:var(--ok);background:var(--teal-soft)}
 .ai-card.none{border-left-color:var(--warn)}
@@ -574,7 +582,7 @@ function newQ(type,label){
   if(type==='rating')q.max=5;
   if(type==='scale'){q.min=0;q.max=10}
   if(type==='photo')q.max=1;
-  if(type==='aiphoto'){q.label=label||'Photo to identify';q.ai={builtin:true,classes:[],thr:0.8,thrAuto:true,alerts:'',sound:true,notify:false,keepPhoto:true}}
+  if(type==='aiphoto'){q.label=label||'Photo to identify';q.ai={detect:'coco',conf:0.35,classes:[],thr:0.8,thrAuto:true,alerts:'',sound:true,notify:false,keepPhoto:true}}
   if(type==='payqr'){q.label=label||'Scan to pay';q.qr={mode:'upi',text:'',img:''}}
   return q;
 }
@@ -721,17 +729,46 @@ function aiCluster(points,k){/* points: [{v,n}] weighted spherical k-means */
   return cs.map((c,i)=>({v:c,n:points.reduce((t,p,j)=>t+(as[j]===i?p.n:0),0)})).filter(c=>c.n>0)}
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That photo could not be read.'));i.src=src})}
 const capFirst=t=>String(t||'').charAt(0).toUpperCase()+String(t||'').slice(1);
-async function aiRecognize(ai,img){const m=await aiModel(),out={custom:null,builtin:null};const cls=(ai.classes||[]).filter(c=>c.name&&(c.protos||[]).length);
-  if(cls.length){const e=await aiEmbed(m,img);const sc=cls.map(c=>({name:c.name,score:Math.max(...c.protos.map(p=>vdot(e,vdec(p.v))))})).sort((a,b)=>b.score-a.score);
+async function aiRecognize(ai,img){const out={custom:null,det:null};const mode=ai.detect||'coco',cls=(ai.classes||[]).filter(c=>c.name&&(c.protos||[]).length);
+  if(mode!=='off'){const d=await yoloModel(mode==='own'?ai.modelUrl:YOLO_URL,mode==='own'?ai.modelNames:'');out.det=await yoloDetect(d,img,+ai.conf||0.35)}
+  if(cls.length){const m=await aiModel(),e=await aiEmbed(m,img);const sc=cls.map(c=>({name:c.name,score:Math.max(...c.protos.map(p=>vdot(e,vdec(p.v))))})).sort((a,b)=>b.score-a.score);
     out.custom=Object.assign({},sc[0],{second:sc[1]?sc[1].score:null,match:sc[0].score>=(+ai.thr||0.8)})}
-  if(ai.builtin!==false){const r=await m.classify(img,3);out.builtin=r.map(x=>({name:capFirst(x.className.split(',')[0].trim()),p:x.probability}))}
   return out}
-function aiPick(r){if(r.custom&&r.custom.match)return{label:r.custom.name,score:r.custom.score,source:'custom'};if(r.builtin&&r.builtin[0]&&r.builtin[0].p>=0.2)return{label:r.builtin[0].name,score:r.builtin[0].p,source:'builtin'};return{label:'',score:0,source:''}}
-function aiResultHTML(r,pick){const pc=x=>Math.round(x*100)+'%';
-  if(pick.source==='custom')return `<div class="ai-card hit"><span class="eyebrow">Identified</span><b>${esc(pick.label)}</b><span class="ai-meta">${pc(pick.score)} match with the trained examples${r.custom.second!=null?` · next best ${pc(r.custom.second)}`:''}</span></div>`;
-  const also=r.builtin&&r.builtin.length>1?' · also possible: '+r.builtin.slice(1).map(x=>`${esc(x.name)} ${pc(x.p)}`).join(', '):'';
-  if(pick.source==='builtin')return `<div class="ai-card hit"><span class="eyebrow">Looks like</span><b>${esc(pick.label)}</b><span class="ai-meta">${pc(pick.score)} likely${also}${r.custom?` · closest trained object ${esc(r.custom.name)} ${pc(r.custom.score)}, below the match level`:''}</span></div>`;
-  return `<div class="ai-card none"><span class="eyebrow">Not recognised</span><span>The AI is not sure what this is. Type the name below.</span>${r.custom?`<span class="ai-meta">Closest trained object: ${esc(r.custom.name)} ${pc(r.custom.score)}, below the match level</span>`:''}${r.builtin&&r.builtin[0]?`<span class="ai-meta">Best guess: ${esc(r.builtin[0].name)} ${pc(r.builtin[0].p)}</span>`:''}</div>`}
+const YOLO_URL='models/yolov8n_web/model.json';
+const COCO_NAMES='person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush'.split(',');
+const _det={};
+function parseYoloNames(t){const out=[];let on=false;for(const line of String(t).split(/\r?\n/)){if(/^names:\s*$/.test(line)){on=true;continue}if(on){const m=/^\s+(\d+):\s*['"]?(.*?)['"]?\s*$/.exec(line);if(m)out[+m[1]]=m[2];else if(/^\S/.test(line))break}}return out.length?out:null}
+function yoloModel(url,names){url=url||YOLO_URL;const key=url+'|'+(names||'');return _det[key]||(_det[key]=(async()=>{await loadScript(AI_LIBS[0]);try{await tf.ready()}catch(e){}
+  let m;try{m=await tf.loadGraphModel(url)}catch(e){throw new Error(url===YOLO_URL?'The object detection model could not load. Connect to the internet once so it can download (about 13 MB), then it works offline.':'Your detection model could not load from that address. Check the address and that the site allows other sites to read it (CORS).')}
+  let nm=url===YOLO_URL?COCO_NAMES:null;if(names)nm=String(names).split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+  if(!nm){try{nm=parseYoloNames(await (await fetch(new URL('metadata.yaml',new URL(url,location.href)))).text())}catch(e){}}
+  const sh=m.inputs[0].shape||[],S=sh[1]>0?sh[1]:640;tf.tidy(()=>{m.execute(tf.zeros([1,S,S,3]))});return{m,names:nm||[],S}})().catch(e=>{delete _det[key];throw e.message==='lib'?new Error('The AI library could not download. Connect to the internet once so it can be saved on this device.'):e}))}
+async function yoloDetect(det,img,minConf){const{m,names,S}=det,W=img.naturalWidth,H=img.naturalHeight,sc=S/Math.max(W,H),nw=Math.round(W*sc),nh=Math.round(H*sc);
+  const pred=tf.tidy(()=>{const x=tf.image.resizeBilinear(tf.browser.fromPixels(img),[nh,nw]).pad([[0,S-nh],[0,S-nw],[0,0]]).div(255).expandDims(0);let y=m.execute(x);if(Array.isArray(y))y=y[0];y=y.squeeze();return y.shape[0]<y.shape[1]?y.transpose():y});
+  const nc=pred.shape[1]-4;
+  const[boxes,scores,classes]=tf.tidy(()=>{const cx=pred.slice([0,0],[-1,1]),cy=pred.slice([0,1],[-1,1]),w=pred.slice([0,2],[-1,1]),h=pred.slice([0,3],[-1,1]),s=pred.slice([0,4],[-1,nc]);
+    return[tf.concat([cy.sub(h.div(2)),cx.sub(w.div(2)),cy.add(h.div(2)),cx.add(w.div(2))],1),s.max(1),s.argMax(1)]});
+  const keep=await tf.image.nonMaxSuppressionAsync(boxes,scores,60,0.45,minConf);
+  const[ki,bx,sco,cls]=await Promise.all([keep.data(),boxes.data(),scores.data(),classes.data()]);tf.dispose([pred,boxes,scores,classes,keep]);
+  return[...ki].map(i=>({name:capFirst(names[cls[i]]||('object '+cls[i])),score:sco[i],box:[bx[i*4+1]/sc,bx[i*4]/sc,bx[i*4+3]/sc,bx[i*4+2]/sc].map((v,k)=>Math.max(0,Math.min(k%2?H:W,v)))}))}
+const BOX_COLORS=['#F0B523','#2FB8A6','#F06A60','#6C8CFF','#B57CF2','#5FC47C','#FF8A3D','#36C2F0'];
+function annotate(img,dets){const c=document.createElement('canvas'),W=img.naturalWidth,H=img.naturalHeight;c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const lw=Math.max(2,Math.round(Math.max(W,H)/260)),fs=Math.max(13,Math.round(Math.max(W,H)/42));x.font=`600 ${fs}px system-ui,sans-serif`;x.textBaseline='top';
+  const ci={};dets.forEach(d=>{if(!(d.name in ci))ci[d.name]=Object.keys(ci).length;const col=BOX_COLORS[ci[d.name]%BOX_COLORS.length],[x1,y1,x2,y2]=d.box;
+    x.strokeStyle=col;x.lineWidth=lw;x.strokeRect(x1,y1,x2-x1,y2-y1);const t=`${d.name} ${Math.round(d.score*100)}%`,tw=x.measureText(t).width+fs*.6,ty=y1>fs*1.5?y1-fs*1.4:y1;
+    x.fillStyle=col;x.fillRect(x1-lw/2,ty,tw,fs*1.4);x.fillStyle='#111';x.fillText(t,x1+fs*.3,ty+fs*.2)});return c.toDataURL('image/jpeg',.82)}
+function countDets(dets){const m={};dets.forEach(d=>{const k=d.name;m[k]=m[k]||{name:k,n:0,best:0};m[k].n++;m[k].best=Math.max(m[k].best,d.score)});return Object.values(m).sort((a,b)=>b.best-a.best)}
+function aiPick(r){const cnt=r.det?countDets(r.det):[];
+  if(r.custom&&r.custom.match)return{label:r.custom.name,score:r.custom.score,source:'custom',cnt};
+  if(cnt.length)return{label:cnt[0].name,score:cnt[0].best,source:'detect',cnt};return{label:'',score:0,source:'',cnt}}
+function aiFound(r,pick){return[pick.label].concat((pick.cnt||[]).map(c=>c.name)).filter(Boolean)}
+function aiResultHTML(r,pick){const pc=x=>Math.round(x*100)+'%',parts=[];
+  if(r.custom&&r.custom.match)parts.push(`<div class="ai-card hit"><span class="eyebrow">Matches your trained object</span><b>${esc(r.custom.name)}</b><span class="ai-meta">${pc(r.custom.score)} match with the example photos${r.custom.second!=null?` · next best ${pc(r.custom.second)}`:''}</span></div>`);
+  if(r.det){const cnt=pick.cnt||[];parts.push(cnt.length?`<div class="ai-card hit"><span class="eyebrow">Found ${r.det.length} object${r.det.length===1?'':'s'}</span><ul class="ai-list">${cnt.map(c=>`<li><b>${esc(c.name)}</b><span>${c.n>1?`× ${c.n} · `:''}${pc(c.best)}</span></li>`).join('')}</ul></div>`
+    :`<div class="ai-card none"><span class="eyebrow">No objects found</span><span>Nothing it knows was found above the confidence level. Type what it is below.</span></div>`)}
+  if(r.custom&&!r.custom.match)parts.push(`<p class="ai-meta">Closest trained object: ${esc(r.custom.name)} ${pc(r.custom.score)}, below the match level.</p>`);
+  if(!r.det&&!(r.custom&&r.custom.match)&&!r.custom)parts.push('<div class="ai-card none"><span>No AI is switched on for this question.</span></div>');
+  return parts.join('')}
 function aiAlertWords(ai){return String(ai.alerts||'').split(',').map(w=>w.trim().toLowerCase()).filter(Boolean)}
 let _actx=null;
 function aiBeep(){try{_actx=_actx||new (window.AudioContext||window.webkitAudioContext)();const c=_actx;if(c.state==='suspended')c.resume();[0,.28,.56].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=t===.56?1175:880;g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.22);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.24)})}catch(e){}}
@@ -776,7 +813,7 @@ function qHTML(q,P){
       <label class="btn photo-add"><input type="file" accept="image/*" capture="environment" data-aiin aria-labelledby="${id}-l"><span data-aibtn>Take a photo to identify</span></label>
       <label class="f" data-ailabel hidden>What it is <span class="micro">(change it if the AI got it wrong)</span><input type="text" data-ainame list="${id}-dl" autocomplete="off"></label>${names.length?`<datalist id="${id}-dl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
       ${ai.notify&&'Notification' in window&&Notification.permission==='default'?'<button type="button" class="btn small ghost" data-ainotify>Turn on phone alerts</button>':''}
-      <p class="micro">The photo is identified on this phone. The first time, the AI model downloads once (about 8 MB).</p></div>`;break}
+      <p class="micro">Objects are found on this phone. The first time, the AI model downloads once (about 13 MB).</p></div>`;break}
     case 'signature':c=`<div class="sig"><canvas width="640" height="220" aria-label="Signature pad. Draw with your finger."></canvas><button type="button" class="btn ghost small" data-clear>Clear signature</button></div>`;break;
   }
   const lab=inputLike?`<label class="cf-label" id="${id}-l" for="${id}">`:`<div class="cf-label" id="${id}-l">`;
@@ -891,11 +928,13 @@ function renderForm(root,form,opt){
     let photo;try{photo=await compress(file,800,.8)}catch(x){setErr(q.id,x.message);return}
     ans[q.id]={photo,label:'',ai_label:'',score:'',source:'',top:''};img.src=photo;img.hidden=false;$('[data-aibtn]',b).textContent='Take another photo';setErr(q.id,'');
     out.innerHTML='<p class="ai-busy">Identifying…</p>';lab.hidden=true;$$('.ai-alert',b).forEach(x=>x.remove());
-    try{const r=await aiRecognize(ai,await loadImg(photo));if(ans[q.id].photo!==photo)return;const pick=aiPick(r);
-      Object.assign(ans[q.id],{label:pick.label,ai_label:pick.label,score:pick.score?Math.round(pick.score*100)/100:'',source:pick.source,top:r.builtin?r.builtin.map(x=>`${x.name} ${Math.round(x.p*100)}%`).join('; '):''});
+    try{const im=await loadImg(photo),r=await aiRecognize(ai,im);if(ans[q.id].photo!==photo)return;const pick=aiPick(r);
+      const shown=r.det&&r.det.length?annotate(im,r.det):photo;img.src=shown;
+      Object.assign(ans[q.id],{photo:shown,original:photo,label:pick.label,ai_label:pick.label,score:pick.score?Math.round(pick.score*100)/100:'',source:pick.source,
+        objects:(pick.cnt||[]).map(c=>`${c.name} ${c.n}`).join('; '),top:(r.det||[]).slice(0,10).map(d=>`${d.name} ${Math.round(d.score*100)}%`).join('; ')});
       out.innerHTML=aiResultHTML(r,pick);
-      const words=aiAlertWords(ai),hitw=pick.label&&words.find(w=>pick.label.toLowerCase().includes(w));
-      if(hitw){out.insertAdjacentHTML('beforeend',`<p class="ai-alert" role="alert">Alert: ${esc(pick.label)} found</p>`);if(ai.sound!==false){aiBeep();try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(x){}}if(ai.notify)aiNotify(`${pick.label} found`,`${form.title||'GeoVision'}: ${q.label||'AI photo ID'}`)}}
+      const words=aiAlertWords(ai),found=aiFound(r,pick).map(x=>x.toLowerCase()),hitw=words.find(w=>found.some(f=>f.includes(w)));
+      if(hitw){const what=aiFound(r,pick).find(f=>f.toLowerCase().includes(hitw));out.insertAdjacentHTML('beforeend',`<p class="ai-alert" role="alert">Alert: ${esc(what)} found</p>`);if(ai.sound!==false){aiBeep();try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(x){}}if(ai.notify)aiNotify(`${what} found`,`${form.title||'GeoVision'}: ${q.label||'AI photo ID'}`)}}
     catch(x){if(ans[q.id]&&ans[q.id].photo===photo)out.innerHTML=`<div class="ai-card none"><span class="eyebrow">Could not identify</span><span>${esc(x.message)}</span><span class="ai-meta">You can still type what it is below. The photo is kept.</span></div>`}
     lab.hidden=false;$('[data-ainame]',b).value=ans[q.id]?ans[q.id].label:'';refresh()}
   function paintAI(q){const b=block(q.id);if(!b)return;const img=$('.ai-photo',b);img.hidden=true;img.removeAttribute('src');$('.ai-out',b).innerHTML='';$('[data-ailabel]',b).hidden=true;$('[data-ainame]',b).value='';$('[data-aibtn]',b).textContent='Take a photo to identify'}
@@ -906,7 +945,7 @@ function renderForm(root,form,opt){
     if(first){first.scrollIntoView({behavior:'smooth',block:'center'});toast('Some answers need attention. They are marked in red.','bad');return}
     const fields={},photoKeys=[];
     qs.forEach(q=>{const b=block(q.id);if(b.hidden||!answered(ans[q.id]))return;const n=names[q.id];
-      if(q.type==='aiphoto'){const a=ans[q.id];fields[n]=a.label||'';fields[n+'_ai']=a.ai_label||'';if(a.score!=='')fields[n+'_ai_score']=a.score;if(a.top)fields[n+'_ai_top']=a.top;if((q.ai||{}).keepPhoto!==false&&a.photo){fields[n+'_photo']=a.photo;photoKeys.push(n+'_photo')}return}
+      if(q.type==='aiphoto'){const a=ans[q.id];fields[n]=a.label||'';fields[n+'_ai']=a.ai_label||'';if(a.score!=='')fields[n+'_ai_score']=a.score;if(a.objects)fields[n+'_objects']=a.objects;if(a.top)fields[n+'_ai_top']=a.top;if((q.ai||{}).keepPhoto!==false&&a.photo){fields[n+'_photo']=a.photo;photoKeys.push(n+'_photo')}return}
       fields[n]=Array.isArray(ans[q.id])?ans[q.id].slice():ans[q.id];if(q.type==='photo'||q.type==='signature')photoKeys.push(n)});
     const rec={id:'r'+Date.now().toString(36)+uid(6),form:form.id,collected_at:new Date().toISOString(),collector:(opt.collector&&opt.collector())||'',geometry:geo?geo.value():null,accuracy:geo?geo.accuracy():null,fields,photoKeys};
     try{if(opt.onSubmit)await opt.onSubmit(rec);reset()}catch(err){toast(err.message||'Could not save the record.','bad')}});
@@ -1072,13 +1111,19 @@ function startDesigner(){
     </fieldset>`}
   function refreshQr(li,q){const m=$('.qr-mini',li);if(m&&q.qr.mode!=='image'){m.dataset.qr=q.qr.text||'';drawQR(m)}const w=$('[data-qrwarn]',li);if(w){const u=upiParse(q.qr.text)||{};w.hidden=!u.pa||upiOk(u.pa)}}
   const aiSession={};
-  function aiEditorHTML(q){const ai=q.ai||(q.ai={builtin:true,classes:[],thr:0.8,thrAuto:true,alerts:'',sound:true,notify:false,keepPhoto:true});
+  function aiEditorHTML(q){const ai=q.ai||(q.ai={detect:'coco',conf:0.35,classes:[],thr:0.8,thrAuto:true,alerts:'',sound:true,notify:false,keepPhoto:true});if(!ai.detect)ai.detect=ai.builtin===false?'off':'coco';const dm=ai.detect;
     const cls=ai.classes||[];
     return `<fieldset class="ai-ed"><legend>AI recognition</legend>
-      <p class="micro">Collectors take a photo and the phone names what is in it. Everything runs on the phone, so it also works offline once the AI model (about 8 MB) has downloaded.</p>
-      <label class="chk"><input type="checkbox" data-ai="builtin"${ai.builtin!==false?' checked':''}> Name everyday things, animals, birds, insects and some flowers (built-in, 1,000 kinds)</label>
-      <h4>Teach it your own objects</h4>
-      <p class="micro">The built-in AI does not know tree species, mangroves or leaf types. Add an object for each kind you need, then 10 to 20 photos of it from different angles, distances and light.</p>
+      <p class="micro">Collectors take a photo and the phone finds the objects in it, draws a box around each one and counts them. It runs on the phone, so it also works offline once the model has downloaded.</p>
+      <h4>Object detection</h4>
+      <div class="segs" role="group" aria-label="Detection model">${[['coco','Everyday objects (YOLOv8n)'],['own','My own YOLOv8 model'],['off','Off']].map(([v,l])=>`<button type="button" data-aidet="${v}" aria-pressed="${dm===v}">${l}</button>`).join('')}</div>
+      ${dm==='coco'?'<p class="micro">Finds 80 kinds of things: people, vehicles, birds, cats, dogs, cattle, horses, sheep, elephants, potted plants, fruit, bottles, phones and other everyday objects. It does not know tree species, mangroves or leaf types: use your own model or teach examples below for those.</p>':''}
+      ${dm==='own'?`<label class="f">Address of your model's model.json<input type="text" data-ai="modelUrl" value="${esc(ai.modelUrl||'')}" placeholder="models/mangroves_web/model.json" spellcheck="false" autocapitalize="none"></label>
+      <label class="f">Object names, in training order <span class="micro">(leave empty to read them from metadata.yaml)</span><textarea data-ai="modelNames" rows="2" placeholder="Rhizophora, Avicennia, Sonneratia">${esc(ai.modelNames||'')}</textarea></label>
+      <details class="wsd"><summary>How to train your own detection model</summary><ol class="steps"><li><span>Take 100 or more photos of each kind, in the field, and draw a box around each object with a labelling tool such as Roboflow, CVAT or Label Studio. Export in YOLO format.</span></li><li><span>Train YOLOv8n with Ultralytics (on a computer with a graphics card, or free in Google Colab): <span class="mono">yolo train model=yolov8n.pt data=data.yaml imgsz=640</span>.</span></li><li><span>Export it for the browser: <span class="mono">yolo export model=best.pt format=tfjs imgsz=640</span>.</span></li><li><span>Upload the exported folder to this app's GitHub repository under <span class="mono">models/</span>, then enter <span class="mono">models/&lt;folder&gt;/model.json</span> above.</span></li></ol></details>`:''}
+      ${dm!=='off'?`<div class="ai-thr"><label for="aiconf-${q.id}">Confidence</label><input id="aiconf-${q.id}" type="range" min="0.1" max="0.9" step="0.05" value="${+ai.conf||0.35}" data-ai="conf"><output>${Math.round((+ai.conf||0.35)*100)}%</output></div><p class="micro">Only objects found with at least this confidence are shown and counted.</p>`:''}
+      <h4>Recognise by example photos</h4>
+      <p class="micro">A quick way to recognise a whole photo without training a detection model, for example a mangrove species or a leaf type. Add a name for each kind, then 10 to 20 photos of it from different angles, distances and light.</p>
       <div class="stack" data-aicls>${cls.map((c,i)=>{const n=(c.protos||[]).reduce((t,p)=>t+(p.n||0),0);return `<div class="ai-cls"><label class="sr" for="aic-${q.id}-${i}">Object name</label><input id="aic-${q.id}-${i}" type="text" data-ainame="${i}" value="${esc(c.name)}" placeholder="e.g. Rhizophora mucronata"><span class="n">${n} photo${n===1?'':'s'}</span><label class="btn small addph">Add photos<input type="file" accept="image/*" multiple data-aiadd="${i}"></label><button type="button" class="btn small ghost danger" data-aidel="${i}" aria-label="Remove ${esc(c.name||'object')}">Remove</button></div>`}).join('')}</div>
       <div class="row"><button type="button" class="btn small" data-aiact="addcls">Add an object</button><span class="ai-status" data-aistatus></span></div>
       ${cls.length?`<div class="ai-thr"><label for="aithr-${q.id}">Match level</label><input id="aithr-${q.id}" type="range" min="0.5" max="0.98" step="0.01" value="${+ai.thr||0.8}" data-ai="thr"><output>${Math.round((+ai.thr||0.8)*100)}%</output></div>
@@ -1102,8 +1147,8 @@ function startDesigner(){
       if(sims.length>=3){const mu=sims.reduce((a,b)=>a+b,0)/sims.length,sd=Math.sqrt(sims.reduce((a,b)=>a+(b-mu)**2,0)/sims.length);q.ai.thr=Math.round(Math.min(.8,Math.max(.55,mu-2*sd))*100)/100;q.ai.thrAuto=true}}
     changed();renderList();const li2=$(`.qi[data-id="${q.id}"]`);if(li2)aiStatus(li2,`Learned ${vecs.length} photo${vecs.length===1?'':'s'} of ${c.name||'this object'}.`)}
   async function aiTest(q,file,li){const out=$('[data-aitestout]',li);out.innerHTML='<p class="ai-busy">Identifying… (the first time loads the AI model)</p>';
-    try{const src=await compress(file,800,.8),r=await aiRecognize(q.ai,await loadImg(src)),pick=aiPick(r);const w=pick.label&&aiAlertWords(q.ai).find(x=>pick.label.toLowerCase().includes(x));
-      out.innerHTML=`<img class="ai-photo" src="${src}" alt="Test photo">`+aiResultHTML(r,pick)+(w?`<p class="ai-alert">Alert: ${esc(pick.label)} found</p>`:'');if(w&&q.ai.sound!==false)aiBeep()}
+    try{const src=await compress(file,800,.8),im=await loadImg(src),r=await aiRecognize(q.ai,im),pick=aiPick(r),found=aiFound(r,pick),words=aiAlertWords(q.ai),w=found.find(f=>words.some(x=>f.toLowerCase().includes(x)));
+      out.innerHTML=`<img class="ai-photo contain" src="${r.det&&r.det.length?annotate(im,r.det):src}" alt="Test photo with the objects found">`+aiResultHTML(r,pick)+(w?`<p class="ai-alert">Alert: ${esc(w)} found</p>`:'');if(w&&q.ai.sound!==false)aiBeep()}
     catch(x){out.innerHTML=`<p class="ai-status bad">${esc(x.message)}</p>`}}
   async function importQr(q,file){const Q=q.qr;
     if(Q.mode==='image'){try{Q.img=await compress(file,640,.8);changed();renderList();toast('Picture added to the form.','ok')}catch(x){toast(x.message,'bad')}return}
@@ -1114,7 +1159,8 @@ function startDesigner(){
     L_.innerHTML=F.questions.map((q,i)=>{const T=TYPES[q.type],sel=q.id===selQ;const dep=q.cond&&qById(q.cond.q);
       return `<li class="qi${sel?' sel':''}" data-id="${q.id}"><div class="qi-row"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="chip">${T.ic}</span><span class="qi-num">${i+1}</span><button type="button" class="qi-title" data-act="select" aria-expanded="${sel}">${esc(q.label||'Untitled question')}${q.req?'<span class="req" aria-label="required">*</span>':''}</button>${dep?`<span class="badge cond" title="Shown only when “${esc(dep.label)}” matches">If…</span>`:''}<span class="qi-type">${T.n}</span></div>${sel?editorHTML(q):''}</li>`}).join('');$$('.qr-mini[data-qr]',L_).forEach(drawQR)}
   const qlist=$('#qlist');
-  qlist.addEventListener('click',e=>{const ab=e.target.closest('[data-aiact],[data-aidel]');if(ab){const li=ab.closest('.qi'),q=qById(li.dataset.id);
+  qlist.addEventListener('click',e=>{const dmb=e.target.closest('[data-aidet]');if(dmb){const q=qById(dmb.closest('.qi').dataset.id);q.ai.detect=dmb.dataset.aidet;delete q.ai.builtin;changed();renderList();return}
+    const ab=e.target.closest('[data-aiact],[data-aidel]');if(ab){const li=ab.closest('.qi'),q=qById(li.dataset.id);
       if(ab.dataset.aiact==='addcls'){q.ai.classes.push({name:'',protos:[]});changed();renderList();const ins=$$(`.qi[data-id="${q.id}"] [data-ainame]`);if(ins.length)ins[ins.length-1].focus();return}
       if(ab.dataset.aiarmed!=='1'){ab.dataset.aiarmed='1';ab.textContent='Tap again';setTimeout(()=>{if(ab.isConnected){ab.dataset.aiarmed='';ab.textContent='Remove'}},3000);return}
       const i=+ab.dataset.aidel;q.ai.classes.splice(i,1);delete aiSession[q.id];changed();renderList();return}
@@ -1144,9 +1190,9 @@ function startDesigner(){
   qlist.addEventListener('change',e=>{const t=e.target,li=t.closest('.qi');if(!li)return;const q=qById(li.dataset.id);
     if(t.matches('[data-aiadd]')){const files=[...t.files];t.value='';const c=q.ai.classes[+t.dataset.aiadd];if(!c.name){aiStatus(li,'Name the object first, then add its photos.',true);return}if(files.length)aiTrain(q,+t.dataset.aiadd,files,li);return}
     if(t.matches('[data-aitest]')){const f=t.files[0];t.value='';if(f)aiTest(q,f,li);return}
-    if(t.matches('[data-ai]')){const k=t.dataset.ai;if(t.type==='checkbox')q.ai[k]=t.checked;else if(k==='thr'){q.ai.thr=+t.value;q.ai.thrAuto=false}else q.ai[k]=t.value;changed();if(k==='builtin')renderList();return}
+    if(t.matches('[data-ai]')){const k=t.dataset.ai;if(t.type==='checkbox')q.ai[k]=t.checked;else if(k==='thr'){q.ai.thr=+t.value;q.ai.thrAuto=false}else if(k==='conf')q.ai.conf=+t.value;else q.ai[k]=t.value.trim();changed();if(k==='builtin')renderList();return}
     if(t.matches('[data-ainame]')){const c=q.ai.classes[+t.dataset.ainame];if(c){c.name=t.value.trim();changed()}return}});
-  qlist.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-ai="thr"]')){const o=t.parentElement.querySelector('output');if(o)o.textContent=Math.round(t.value*100)+'%'}});
+  qlist.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-ai="thr"],[data-ai="conf"]')){const o=t.parentElement.querySelector('output');if(o)o.textContent=Math.round(t.value*100)+'%'}});
   qlist.addEventListener('change',e=>{const f=e.target.closest('[data-qrfile]');if(!f||!f.files[0])return;const q=qById(f.closest('.qi').dataset.id),file=f.files[0];f.value='';importQr(q,file)});
   /* drag to reorder */
   let dragId=null;

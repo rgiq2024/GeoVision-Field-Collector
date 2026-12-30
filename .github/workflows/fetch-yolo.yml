@@ -24,11 +24,12 @@ jobs:
       - name: Install Ultralytics and converters
         run: |
           pip install --upgrade pip
-          pip install "ultralytics==8.3.40" "tensorflow-cpu==2.17.1" "tensorflowjs==4.22.0" "onnx==1.17.0" "onnx2tf==1.26.3" "onnxslim==0.1.43" "sng4onnx==1.0.4" "onnx_graphsurgeon==0.5.2" "tf_keras==2.17.0" "ai-edge-litert==1.0.1" "onnxruntime==1.20.1" --extra-index-url https://pypi.ngc.nvidia.com
+          pip install "torch==2.5.1" "torchvision==0.20.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install "ultralytics==8.3.40" "tensorflow-cpu==2.17.1" "tensorflowjs==4.22.0" "onnx==1.17.0" "onnx2tf==1.26.3" "onnxslim==0.1.43" "sng4onnx==1.0.4" "onnx_graphsurgeon==0.5.2" "tf_keras==2.17.0" "ai-edge-litert==1.0.1" "onnxruntime==1.20.1" "onnxscript==0.1.0" --extra-index-url https://pypi.ngc.nvidia.com
       - name: Export YOLOv8n to TensorFlow.js
         run: |
           set -euo pipefail
-          yolo export model=yolov8n.pt format=tfjs imgsz=640 2>&1 | tail -40
+          yolo export model=yolov8n.pt format=tfjs imgsz=640 opset=12 2>&1 | tail -60
           ls -la yolov8n_web_model
           rm -rf models/yolov8n_web && mkdir -p models && mv yolov8n_web_model models/yolov8n_web
           echo "::notice::Exported $(du -sh models/yolov8n_web | cut -f1): $(ls models/yolov8n_web | tr '\n' ' ')"

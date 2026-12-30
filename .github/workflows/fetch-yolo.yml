@@ -1,0 +1,43 @@
+name: Build YOLOv8 web model
+
+# Converts YOLOv8n (COCO, 80 object kinds) to a TensorFlow.js model so the
+# AI photo question can detect objects on the phone, offline.
+# YOLOv8 is AGPL-3.0 licensed by Ultralytics.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fetch-yolo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Ultralytics and converters
+        run: |
+          pip install --upgrade pip
+          pip install "ultralytics==8.3.40" "tensorflow-cpu==2.17.1" "tensorflowjs==4.22.0" "onnx==1.17.0" "onnx2tf==1.26.3" "onnxslim==0.1.43" "sng4onnx==1.0.4" "onnx_graphsurgeon==0.5.2" "tf_keras==2.17.0" "ai-edge-litert==1.0.1" "onnxruntime==1.20.1" --extra-index-url https://pypi.ngc.nvidia.com
+      - name: Export YOLOv8n to TensorFlow.js
+        run: |
+          set -euo pipefail
+          yolo export model=yolov8n.pt format=tfjs imgsz=640 2>&1 | tail -40
+          ls -la yolov8n_web_model
+          rm -rf models/yolov8n_web && mkdir -p models && mv yolov8n_web_model models/yolov8n_web
+          echo "::notice::Exported $(du -sh models/yolov8n_web | cut -f1): $(ls models/yolov8n_web | tr '\n' ' ')"
+      - name: Commit the model files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/yolov8n_web
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -m "Add YOLOv8n TensorFlow.js model for on-device object detection"
+          git pull --rebase origin main
+          git push

@@ -15,7 +15,8 @@ mkdirSync(join(www, 'fonts'), { recursive: true });
 const vendor = {
   'leaflet.js': 'leaflet/dist/leaflet.js',
   'lz-string.min.js': 'lz-string/libs/lz-string.min.js',
-  'jsQR.js': 'jsqr/dist/jsQR.js'
+  'jsQR.js': 'jsqr/dist/jsQR.js',
+  'qrcode.min.js': 'qrcodejs2/qrcode.min.js'
 };
 for (const [out, src] of Object.entries(vendor)) copyFileSync(join(nm, src), join(www, 'vendor', out));
 
@@ -41,7 +42,7 @@ swap('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
 html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^"]*">/, '<link rel="stylesheet" href="fonts.css">');
 swap('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js', 'vendor/leaflet.js');
 swap('https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js', 'vendor/lz-string.min.js');
-swap('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>\n', '');
+swap('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', 'vendor/qrcode.min.js');
 swap('https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js', 'vendor/jsQR.js');
 html = html.replace('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">');

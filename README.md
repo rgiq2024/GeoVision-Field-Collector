@@ -6,7 +6,7 @@ Design field data forms, share them by link, QR code or poster, and collect poin
 
 ## What it does
 
-- **Design:** 15 question types (text, number, date, yes/no, single and multiple choice, dropdown, rating, slider, photo, signature and more), required questions, hints, defaults, min/max limits, conditional questions, drag to reorder, 7 templates, live phone preview.
+- **Design:** 15 question types (text, number, date, yes/no, single and multiple choice, dropdown, rating, slider, photo, signature and more) plus a **QR / payment** element: upload a PhonePe, Google Pay, Paytm or bank QR picture (GeoVision reads the code and shows a clean copy) or type UPI details, and collectors see the QR with the payee, amount, a Copy UPI ID button and a Pay with a UPI app button, required questions, hints, defaults, min/max limits, conditional questions, drag to reorder, 7 templates, live phone preview.
 - **Location:** point, line or area, from GPS with an accuracy check or by tapping the map; streets or satellite basemap.
 - **Share:** link, QR code and printable poster. No app store; collectors can add it to the home screen and it works offline.
 - **Real time:** records go to your Google Sheet via a generated Apps Script, photos to Google Drive. The live map refreshes every 5 seconds to 5 minutes.

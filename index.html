@@ -188,6 +188,24 @@ label.f{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
 .photo-add{position:relative;border-style:dashed;padding:14px;width:100%;cursor:pointer}
 .photo-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .sig{display:grid;gap:6px;justify-items:start}
+.qrpay{display:grid;gap:12px;justify-items:center;text-align:center}
+.qr-draw{width:min(250px,100%);background:#fff;padding:12px;border-radius:10px;border:1px solid var(--line);line-height:0}
+.qr-draw canvas,.qr-draw img{width:100%!important;height:auto!important}
+.qr-img{width:min(340px,100%);border-radius:10px;border:1px solid var(--line);background:#fff;display:block}
+.qr-info{display:grid;gap:8px;justify-items:center;width:100%}
+.qr-info b{font-size:17px;line-height:1.3}
+.qr-id{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:14px;overflow-wrap:anywhere}
+.qr-amt{font:600 24px var(--f-mono);font-variant-numeric:tabular-nums}
+.qr-pay{width:100%;max-width:340px}
+.qr-ed{border:1px dashed var(--line);border-radius:8px;padding:10px 12px 12px;display:grid;gap:10px;margin:0;min-width:0}
+.qr-ed legend{font:600 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 4px}
+.qr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.qr-ed-row{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:start}
+.qr-mini{background:#fff;padding:6px;border-radius:6px;border:1px solid var(--line);line-height:0;min-height:60px}
+.qr-mini canvas,.qr-mini img{width:100%!important;height:auto!important}
+.qr-mini img.qr-img{border:0;border-radius:0}
+.qr-mini:empty::after{content:"No code yet";display:block;line-height:1.3;font-size:12px;color:#55635D;padding:18px 4px;text-align:center}
+@media (max-width:520px){.qr-ed-row,.qr-fields{grid-template-columns:minmax(0,1fr)}.qr-mini{width:128px}}
 .sig canvas{width:100%;height:auto;aspect-ratio:640/220;border:1px dashed var(--muted);border-radius:10px;background:var(--poster-bg);touch-action:none;display:block}
 .geo-map{height:260px;border-radius:10px;border:1px solid var(--line);background:var(--map);isolation:isolate;position:relative}
 .geo-map.tapping{cursor:crosshair}
@@ -518,7 +536,8 @@ const TYPES={
   rating:{n:'Rating',ic:'★'},
   scale:{n:'Slider',ic:'—•—',lim:'Value'},
   photo:{n:'Photo',ic:'Cam'},
-  signature:{n:'Signature',ic:'Sig'}
+  signature:{n:'Signature',ic:'Sig'},
+  payqr:{n:'QR / payment',ic:'QR',display:1}
 };
 const BASE_COLS=['id','submitted_at','collected_at','collector','geometry_type','latitude','longitude','accuracy_m','geometry'];
 function newQ(type,label){
@@ -527,6 +546,7 @@ function newQ(type,label){
   if(type==='rating')q.max=5;
   if(type==='scale'){q.min=0;q.max=10}
   if(type==='photo')q.max=1;
+  if(type==='payqr'){q.label=label||'Scan to pay';q.qr={mode:'upi',text:'',img:''}}
   return q;
 }
 const Q=(t,l,x)=>Object.assign(newQ(t,l),x||{});
@@ -574,7 +594,7 @@ function newForm(tpl){
     geo:{type:tpl?tpl.geo:'point',req:true,gps:true,tap:true,acc:15,base:'streets',switch:true,center:[20,10],zoom:2},
     dest:{kind:'sheet',url:''},token:uid(16),readKey:uid(24),updated:Date.now()};
 }
-function colNames(form){const used={},out={};BASE_COLS.forEach(c=>used[c]=1);for(const q of form.questions){let b=slug(q.name||q.label),n=b,i=2;while(used[n])n=b+'_'+i++;used[n]=1;out[q.id]=n}return out}
+function colNames(form){const used={},out={};BASE_COLS.forEach(c=>used[c]=1);for(const q of form.questions){if((TYPES[q.type]||{}).display)continue;let b=slug(q.name||q.label),n=b,i=2;while(used[n])n=b+'_'+i++;used[n]=1;out[q.id]=n}return out}
 function linkPayload(F){return{v:1,id:F.id,title:F.title,desc:F.desc,questions:F.questions,geo:F.geo,dest:{kind:F.dest.kind,url:F.dest.kind==='none'?'':F.dest.url},token:F.token}}
 function encodeForm(p){const j=JSON.stringify(p);if(window.LZString)return LZString.compressToEncodedURIComponent(j);return 'j.'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decodeForm(s){let j;if(s.startsWith('j.')){const b=s.slice(2).replace(/-/g,'+').replace(/_/g,'/');j=decodeURIComponent(escape(atob(b)))}else j=window.LZString&&LZString.decompressFromEncodedURIComponent(s);if(!j)throw new Error('bad link');const f=JSON.parse(j);if(!f||!Array.isArray(f.questions))throw new Error('bad form');return f}
@@ -646,6 +666,21 @@ function checkQ(q,v){
   }
   return '';
 }
+function upiParse(t){const m=/^upi:\/\/pay\?(.*)$/i.exec(String(t||'').trim());if(!m)return null;const p=new URLSearchParams(m[1]);return{pa:p.get('pa')||'',pn:p.get('pn')||'',am:p.get('am')||'',tn:p.get('tn')||'',params:p}}
+function upiBuild(base,f){const old=upiParse(base),p=new URLSearchParams();['pa','pn','am','tn'].forEach(k=>{const v=String(f[k]??'').trim();if(v)p.set(k,v)});
+  if(old)old.params.forEach((v,k)=>{if(!['pa','pn','am','tn','cu'].includes(k))p.set(k,v)});if(p.get('am'))p.set('cu','INR');
+  return 'upi://pay?'+p.toString().replace(/\+/g,'%20').replace(/%40/g,'@')}
+const upiOk=id=>/^[A-Za-z0-9.\-_]{2,}@[A-Za-z][A-Za-z0-9]{1,}$/.test(id);
+function drawQR(el){const t=el.dataset.qr;el.innerHTML='';if(!t)return;if(!window.QRCode){el.innerHTML=`<p class="micro" style="line-height:1.4">${esc(t)}</p>`;return}
+  try{new QRCode(el,{text:t,width:480,height:480,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){el.innerHTML='<p class="micro" style="line-height:1.4">This text is too long for a QR code.</p>'}}
+function payqrHTML(q){const Q=q.qr||{},img=Q.mode==='image',u=!img&&upiParse(Q.text);
+  const pic=img?(Q.img?`<img class="qr-img" src="${esc(Q.img)}" alt="${esc(q.label||'QR code')}">`:''):(Q.text?`<div class="qr-draw" data-qr="${esc(Q.text)}" role="img" aria-label="QR code${u&&u.pn?' to pay '+esc(u.pn):''}"></div>`:'');
+  if(!pic)return '<p class="micro">The QR code has not been added yet.</p>';
+  let info='';
+  if(u){const amt=u.am&&!isNaN(u.am)?Number(u.am).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):u.am;
+    info=`<div class="qr-info">${u.pn?`<b>${esc(u.pn)}</b>`:''}${amt?`<span class="qr-amt">₹ ${esc(amt)}</span>`:''}${u.tn?`<span class="micro">${esc(u.tn)}</span>`:''}${u.pa?`<span class="qr-id"><span class="mono">${esc(u.pa)}</span><button type="button" class="btn small ghost" data-copytext="${esc(u.pa)}">Copy UPI ID</button></span>`:''}<a class="btn primary qr-pay" href="${esc(Q.text)}">Pay with a UPI app</a><span class="micro">Opens PhonePe, Google Pay, Paytm or your bank's app on this phone. On another device, scan the code.</span></div>`}
+  else if(!img&&/^https?:\/\//i.test(Q.text||''))info=`<a class="btn qr-pay" href="${esc(Q.text)}" target="_blank" rel="noopener">Open link</a>`;
+  return `<div class="qrpay">${pic}${info}</div>`}
 function qHTML(q,P){
   const id=P+'-'+q.id,d=defVal(q),t=q.type,o=q.opts||[];
   const mm=(a,b)=>(q.min!==''&&q.min!=null?` ${a}="${esc(q.min)}"`:'')+(q.max!==''&&q.max!=null?` ${b}="${esc(q.max)}"`:'');
@@ -666,6 +701,7 @@ function qHTML(q,P){
     case 'rating':{const n=Math.min(10,Math.max(2,+q.max||5));c=`<div class="stars" role="group" aria-labelledby="${id}-l">${Array.from({length:n},(_,i)=>`<button type="button" data-star="${i+1}" aria-label="${i+1} of ${n}">★</button>`).join('')}</div>`;break}
     case 'scale':{const mn=hasNum(q.min)?+q.min:0,mx=hasNum(q.max)?+q.max:10;const st=mx-mn>50?1:mx-mn<=1?0.1:1;c=`<div class="scale"><output>${d??'–'}</output><span class="mono">${mn}</span><input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}" value="${d??Math.round((mn+mx)/2)}"><span class="mono">${mx}</span></div>`;break}
     case 'photo':{const mx=+q.max||1;c=`<div class="thumbs"></div><label class="btn photo-add"><input type="file" accept="image/*"${mx>1?' multiple':''} aria-labelledby="${id}-l">Take or choose ${mx>1?'photos':'a photo'}</label>${mx>1?`<p class="micro">Up to ${mx} photos.</p>`:''}`;break}
+    case 'payqr':c=payqrHTML(q);break;
     case 'signature':c=`<div class="sig"><canvas width="640" height="220" aria-label="Signature pad. Draw with your finger."></canvas><button type="button" class="btn ghost small" data-clear>Clear signature</button></div>`;break;
   }
   const lab=inputLike?`<label class="cf-label" id="${id}-l" for="${id}">`:`<div class="cf-label" id="${id}-l">`;
@@ -742,6 +778,7 @@ function renderForm(root,form,opt){
     ${hasGeo?geoHTML(form):''}${qs.map(q=>qHTML(q,P)).join('')}
     ${qs.length||hasGeo?'':'<p class="cf-empty">Questions you add appear here.</p>'}
     <button type="submit" class="btn primary big">Save record</button></form>`;
+  $$('[data-qr]',root).forEach(drawQR);
   const formEl=$('form',root);const geo=hasGeo?geoWidget($('.cf-geo',root),form):null;
   const block=id=>root.querySelector(`.cf-q[data-q="${id}"]`);
   function visible(q,d){if(!q.cond||!q.cond.q)return true;const p=byId[q.cond.q];if(!p||(d||0)>20)return true;return visible(p,(d||0)+1)&&testCond(ans[p.id],q.cond)}
@@ -766,7 +803,7 @@ function renderForm(root,form,opt){
     else if(t.matches('input,textarea,select'))ans[q.id]=t.value;
     setErr(q.id,'');refresh()}
   formEl.addEventListener('input',onIn);formEl.addEventListener('change',onIn);
-  formEl.addEventListener('click',e=>{const t=e.target.closest('button[data-v],button[data-star],button[data-rm],button[data-clear]');if(!t)return;const b=t.closest('.cf-q[data-q]');if(!b)return;const q=byId[b.dataset.q];e.preventDefault();
+  formEl.addEventListener('click',e=>{const cpb=e.target.closest('[data-copytext]');if(cpb){e.preventDefault();copyText(cpb.dataset.copytext,cpb);return}const t=e.target.closest('button[data-v],button[data-star],button[data-rm],button[data-clear]');if(!t)return;const b=t.closest('.cf-q[data-q]');if(!b)return;const q=byId[b.dataset.q];e.preventDefault();
     if(t.dataset.v!==undefined){ans[q.id]=ans[q.id]===t.dataset.v?'':t.dataset.v;$$('button[data-v]',b).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===ans[q.id]))}
     else if(t.dataset.star){const n=+t.dataset.star;ans[q.id]=ans[q.id]===n?'':n;paintStars(q)}
     else if(t.dataset.rm!==undefined){(ans[q.id]||[]).splice(+t.dataset.rm,1);paintThumbs(q)}
@@ -894,10 +931,11 @@ function startDesigner(){
   $('#fTitle').addEventListener('input',e=>{F.title=e.target.value;changed()});
   $('#fDesc').addEventListener('input',e=>{F.desc=e.target.value;changed()});
   function renderDesign(){$('#fTitle').value=F.title;$('#fDesc').value=F.desc||'';$('#qCount').textContent=F.questions.length;renderList();renderPreview()}
-  function condParents(q){const idx=F.questions.indexOf(q);return F.questions.slice(0,idx).filter(p=>!['photo','signature'].includes(p.type))}
+  function condParents(q){const idx=F.questions.indexOf(q);return F.questions.slice(0,idx).filter(p=>!['photo','signature','payqr'].includes(p.type))}
   function editorHTML(q){const T=TYPES[q.type],names=colNames(F),o=q.opts||[];let x='';
     x+=`<label class="f">Question<input type="text" data-k="label" value="${esc(q.label)}"></label>`;
     x+=`<label class="f">Hint <span class="micro">(optional, shown under the question)</span><input type="text" data-k="hint" value="${esc(q.hint||'')}"></label>`;
+    if(T.display)x+=qrEditorHTML(q);else{
     x+=`<div class="grid2"><label class="f">Column name in the sheet<input type="text" data-k="name" value="${esc(q.name||'')}" placeholder="${esc(names[q.id])}"></label><label class="chk"><input type="checkbox" data-k="req"${q.req?' checked':''}> Required</label></div>`;
     if(T.opts)x+=`<label class="f">Choices, one per line<textarea data-k="opts" rows="${Math.min(8,Math.max(3,o.length))}">${esc(o.join('\n'))}</textarea></label>`;
     let def='';
@@ -913,6 +951,7 @@ function startDesigner(){
     else if(q.type==='photo')lim=`<label class="f">Minimum photos<input type="number" min="0" max="10" data-k="min" value="${esc(q.min??'')}"></label><label class="f">Maximum photos<input type="number" min="1" max="10" data-k="max" value="${esc(q.max??1)}"></label>`;
     else if(T.lim){const ty=q.type==='date'?'date':'number';lim=`<label class="f">Minimum ${T.lim.toLowerCase()}<input type="${ty}" step="any" data-k="min" value="${esc(q.min??'')}"></label><label class="f">Maximum ${T.lim.toLowerCase()}<input type="${ty}" step="any" data-k="max" value="${esc(q.max??'')}"></label>`}
     if(def||lim)x+=`<div class="grid2">${def?`<label class="f">Default value${def}</label>`:''}${lim}</div>`;
+    }
     const ps=condParents(q),c=q.cond;
     x+=`<fieldset class="cond"><legend>Show only when</legend>`;
     if(!ps.length&&!c)x+=`<p class="micro">Add a question above this one to make this one depend on its answer.</p>`;
@@ -926,11 +965,31 @@ function startDesigner(){
     const i=F.questions.indexOf(q);
     x+=`<div class="qe-actions"><button type="button" class="btn small" data-act="up"${i===0?' disabled':''}>Move up</button><button type="button" class="btn small" data-act="down"${i===F.questions.length-1?' disabled':''}>Move down</button><button type="button" class="btn small" data-act="dup">Duplicate</button><button type="button" class="btn small danger" data-act="del">Delete</button></div>`;
     return `<div class="qe">${x}</div>`}
+  function qrEditorHTML(q){const Q=q.qr||(q.qr={mode:'upi',text:'',img:''}),u=upiParse(Q.text)||{};let body='';
+    if(Q.mode==='upi')body=`<div class="qr-fields"><label class="f">UPI ID<input type="text" data-k="qr.pa" value="${esc(u.pa||'')}" placeholder="name@ybl" autocomplete="off" spellcheck="false" autocapitalize="none"></label><label class="f">Payee name<input type="text" data-k="qr.pn" value="${esc(u.pn||'')}" placeholder="As shown in the UPI app"></label>
+      <label class="f">Amount in ₹, optional<input type="number" min="0" step="0.01" data-k="qr.am" value="${esc(u.am||'')}" placeholder="Payer types it"></label><label class="f">Note, optional<input type="text" maxlength="50" data-k="qr.tn" value="${esc(u.tn||'')}" placeholder="e.g. Survey fee"></label></div><p class="cf-err" data-qrwarn${u.pa&&!upiOk(u.pa)?'':' hidden'}>That does not look like a UPI ID. It should look like name@bank, for example rahul@ybl.</p>`;
+    else if(Q.mode==='text')body=`<label class="f">Text or link to show as a QR code<textarea data-k="qr.text" rows="3" placeholder="https://… or bank account details">${esc(Q.text||'')}</textarea></label>`;
+    else body=`<p class="micro">The picture is shown exactly as uploaded, logo included. Pictures make the form link much longer${Q.img?` (this one adds about ${Math.round(Q.img.length/1000)}k characters)`:''}, so the QR code on the Share tab may not fit. Send the link instead, or use UPI payment to show a clean copy.</p>${Q.img?'<div class="row"><button type="button" class="btn small" data-qrclear>Remove picture</button></div>':''}`;
+    return `<fieldset class="qr-ed"><legend>QR code</legend>
+      <div class="segs" role="group" aria-label="What the QR code holds">${[['upi','UPI payment'],['text','Text or link'],['image','Picture as is']].map(([v,l])=>`<button type="button" data-qrmode="${v}" aria-pressed="${Q.mode===v}">${l}</button>`).join('')}</div>
+      <div class="qr-ed-row"><div class="stack">
+        <label class="btn photo-add">${Q.mode==='image'?'Upload the picture':'Upload a QR picture (PhonePe, Google Pay, Paytm, bank)'}<input type="file" accept="image/*" data-qrfile></label>
+        ${Q.mode==='image'?'':'<p class="micro">GeoVision reads the code from the picture and shows a clean copy in the form.</p>'}
+        ${body}</div>
+        <div class="qr-mini" ${Q.mode==='image'?'':`data-qr="${esc(Q.text||'')}"`} aria-label="QR preview">${Q.mode==='image'&&Q.img?`<img class="qr-img" src="${esc(Q.img)}" alt="">`:''}</div></div>
+    </fieldset>`}
+  function refreshQr(li,q){const m=$('.qr-mini',li);if(m&&q.qr.mode!=='image'){m.dataset.qr=q.qr.text||'';drawQR(m)}const w=$('[data-qrwarn]',li);if(w){const u=upiParse(q.qr.text)||{};w.hidden=!u.pa||upiOk(u.pa)}}
+  async function importQr(q,file){const Q=q.qr;
+    if(Q.mode==='image'){try{Q.img=await compress(file,640,.8);changed();renderList();toast('Picture added to the form.','ok')}catch(x){toast(x.message,'bad')}return}
+    let text=null;try{text=await readQR(file)}catch(x){}
+    if(text){Q.mode=/^upi:\/\/pay\?/i.test(text)?'upi':'text';Q.text=text;changed();renderList();const u=upiParse(text);toast(u&&u.pa?`Payment code read: ${[u.pn,u.pa].filter(Boolean).join(' · ')}`:'QR code read from the picture.','ok');return}
+    try{Q.img=await compress(file,640,.8)}catch(x){toast(x.message,'bad');return}Q.mode='image';changed();renderList();toast('No QR code was found in that picture, so the picture itself is shown in the form.')}
   function renderList(){const L_=$('#qlist');$('#qEmpty').hidden=F.questions.length>0;
     L_.innerHTML=F.questions.map((q,i)=>{const T=TYPES[q.type],sel=q.id===selQ;const dep=q.cond&&qById(q.cond.q);
-      return `<li class="qi${sel?' sel':''}" data-id="${q.id}"><div class="qi-row"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="chip">${T.ic}</span><span class="qi-num">${i+1}</span><button type="button" class="qi-title" data-act="select" aria-expanded="${sel}">${esc(q.label||'Untitled question')}${q.req?'<span class="req" aria-label="required">*</span>':''}</button>${dep?`<span class="badge cond" title="Shown only when “${esc(dep.label)}” matches">If…</span>`:''}<span class="qi-type">${T.n}</span></div>${sel?editorHTML(q):''}</li>`}).join('')}
+      return `<li class="qi${sel?' sel':''}" data-id="${q.id}"><div class="qi-row"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="chip">${T.ic}</span><span class="qi-num">${i+1}</span><button type="button" class="qi-title" data-act="select" aria-expanded="${sel}">${esc(q.label||'Untitled question')}${q.req?'<span class="req" aria-label="required">*</span>':''}</button>${dep?`<span class="badge cond" title="Shown only when “${esc(dep.label)}” matches">If…</span>`:''}<span class="qi-type">${T.n}</span></div>${sel?editorHTML(q):''}</li>`}).join('');$$('.qr-mini[data-qr]',L_).forEach(drawQR)}
   const qlist=$('#qlist');
-  qlist.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const li=b.closest('.qi'),q=qById(li.dataset.id),i=F.questions.indexOf(q);
+  qlist.addEventListener('click',e=>{const qm=e.target.closest('[data-qrmode],[data-qrclear]');if(qm){const q=qById(qm.closest('.qi').dataset.id);if(qm.dataset.qrmode)q.qr.mode=qm.dataset.qrmode;else q.qr.img='';changed();renderList();return}
+    const b=e.target.closest('[data-act]');if(!b)return;const li=b.closest('.qi'),q=qById(li.dataset.id),i=F.questions.indexOf(q);
     switch(b.dataset.act){
       case 'select':selQ=selQ===q.id?null:q.id;renderList();return;
       case 'up':if(i>0){F.questions.splice(i,1);F.questions.splice(i-1,0,q);fixConds()}break;
@@ -942,15 +1001,17 @@ function startDesigner(){
   function fixConds(){const pos=Object.fromEntries(F.questions.map((q,i)=>[q.id,i]));let n=0;F.questions.forEach((q,i)=>{if(q.cond&&q.cond.q&&!(pos[q.cond.q]<i)){q.cond=null;n++}});if(n)toast(`${n} condition${n>1?'s were':' was'} removed because the question it depends on is now below it.`)}
   function setK(q,k,el){const v=el.type==='checkbox'?el.checked:el.value;
     if(k==='opts'){const old=q.opts||[];q.opts=v.split('\n').map(s=>s.trim()).filter(Boolean);if(q.def&&q.type!=='multi'&&!q.opts.includes(q.def))q.def='';return old.join('|')!==q.opts.join('|')?'soft':null}
+    if(k.startsWith('qr.')){const Q=q.qr||(q.qr={mode:'upi',text:'',img:''}),f=k.slice(3);if(f==='text')Q.text=v;else{const c=upiParse(Q.text)||{},n={pa:c.pa,pn:c.pn,am:c.am,tn:c.tn};n[f]=v;Q.text=['pa','pn','am','tn'].some(x=>String(n[x]||'').trim())?upiBuild(Q.text,n):''}return 'qr'}
     if(k==='cond.q'){q.cond=v?{q:v,op:'eq',v:''}:null;return 'full'}
     if(k.startsWith('cond.')){if(!q.cond)return;q.cond[k.slice(5)]=v;return k==='cond.op'?'full':null}
     if(k==='min'||k==='max'){q[k]=v===''?'':(q.type==='date'?v:Number(v));return null}
     if(k==='def'&&['number','scale','rating'].includes(q.type)){q.def=v===''?'':Number(v);return null}
     q[k]=v;return k==='req'?'full':null}
-  qlist.addEventListener('input',e=>{const el=e.target.closest('[data-k]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;const q=qById(el.closest('.qi').dataset.id);setK(q,el.dataset.k,el);
+  qlist.addEventListener('input',e=>{const el=e.target.closest('[data-k]');if(!el||el.tagName==='SELECT'||el.type==='checkbox')return;const q=qById(el.closest('.qi').dataset.id);if(setK(q,el.dataset.k,el)==='qr')refreshQr(el.closest('.qi'),q);
     if(el.dataset.k==='label'){const t=$('.qi-title',el.closest('.qi'));t.firstChild.nodeValue=el.value||'Untitled question'}changed()});
   qlist.addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;const q=qById(el.closest('.qi').dataset.id);const r=setK(q,el.dataset.k,el);changed();
     if(r==='full'||el.dataset.k==='opts')renderList()});
+  qlist.addEventListener('change',e=>{const f=e.target.closest('[data-qrfile]');if(!f||!f.files[0])return;const q=qById(f.closest('.qi').dataset.id),file=f.files[0];f.value='';importQr(q,file)});
   /* drag to reorder */
   let dragId=null;
   qlist.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(g)g.closest('.qi').draggable=true});
